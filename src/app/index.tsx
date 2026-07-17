@@ -32,56 +32,44 @@ type Screen =
   | "seleccionar-modulo"
   | "seleccionar-cultivos"
   | "siembras-pendientes-screen"
-  | "confirmar-siembra";
+  | "confirmar-siembra"
+  | "familias-list"
+  | "siembras-en-curso";
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
 const CULTIVOS = [
+  // LILÁCEAS
   {
-    id: "ajo",
-    nombre: "Ajo",
-    emoji: "🧄",
-    bg: "#fef9c3",
+    id: "ajo", familiaId: "lilaceas", nombre: "Ajo", emoji: "🧄", bg: "#fef9c3",
     resumen: "Bulbo de propiedades med...",
-    descripcion:
-      "Planta bulbosa perenne con múltiples propiedades medicinales y culinarias. Contiene aliicina, compuestos antibacterianos y antifúngicos.",
-    guia: [
-      "Plantar los dientes directamente en la tierra a 5 cm de profundidad.",
-      "Requiere suelo bien drenado y pH neutro.",
-      "Regar moderadamente, evitar encharcamiento.",
-      "Cosecha cuando las hojas amarillean (aprox. 8 meses).",
-    ],
+    descripcion: "Planta bulbosa perenne con múltiples propiedades medicinales y culinarias.",
+    guia: ["Plantar los dientes a 5 cm.", "Regar moderadamente."]
   },
   {
-    id: "cebolla",
-    nombre: "Cebolla",
-    emoji: "🧅",
-    bg: "#fef3c7",
+    id: "cebolla", familiaId: "lilaceas", nombre: "Cebolla", emoji: "🧅", bg: "#fef3c7",
     resumen: "Hortaliza versátil y con multi...",
-    descripcion:
-      "Hortaliza versátil con múltiples usos (culinarios y medicinales) y variedades. Contiene diferentes antioxidantes, prebióticos y compuestos antibacterianos y antiinflamatorios. Sus principales minerales son el Potasio y Ácido Fólico, importantes para el sistema nervioso y muscular.",
-    guia: [
-      "Cebolla Blanca: Ideal para guisos y salsas.",
-      "Cebolla Amarilla: Sabor suave, ideal para caramelizar.",
-      "Cebolla Morada: Sabor intenso, ideal para ensaladas y encurtidos.",
-      "Cebolla de Verdeo: Se usa especialmente por sus hojas verdes, ideal en sopas, ensaladas y salteados.",
-    ],
+    descripcion: "Hortaliza versátil con múltiples usos (culinarios y medicinales).",
+    guia: ["Cebolla Blanca: ideal para guisos.", "Cebolla Morada: ensaladas."]
   },
   {
-    id: "puerro",
-    nombre: "Puerro",
-    emoji: "🌿",
-    bg: "#dcfce7",
+    id: "puerro", familiaId: "lilaceas", nombre: "Puerro", emoji: "🌿", bg: "#dcfce7",
     resumen: "Verdura de tallo largo y clim...",
-    descripcion:
-      "Verdura de tallo largo que tolera climas fríos. Es rica en vitaminas K y C, fibra y folatos. De sabor más suave que la cebolla.",
-    guia: [
-      "Plantar en surcos profundos para blanquear el tallo.",
-      "Requiere riego regular y constante.",
-      "Trasplantar cuando alcance 15 cm de altura.",
-      "Cosechar antes de que florezca para mejor sabor.",
-    ],
+    descripcion: "Verdura de tallo largo que tolera climas fríos.",
+    guia: ["Plantar en surcos profundos.", "Cosechar antes de que florezca."]
   },
+  { id: "verdeo", familiaId: "lilaceas", nombre: "Verdeo", emoji: "🌱", bg: "#f0fdf4", resumen: "Hojas verdes comestibles.", descripcion: "Variedad de cebolla aprovechada por sus tallos y hojas.", guia: ["Corte constante de hojas.", "Riego frecuente."] },
+  { id: "chalota", familiaId: "lilaceas", nombre: "Chalota", emoji: "🧅", bg: "#fce7f3", resumen: "Sabor suave y dulce.", descripcion: "Pequeño bulbo parecido a la cebolla, de sabor suave.", guia: ["Plantar a 3 cm de profundidad.", "Suelo suelto."] },
+
+  // TUBÉRCULOS
+  { id: "papa", familiaId: "tuberculos", nombre: "Papa", emoji: "🥔", bg: "#fef3c7", resumen: "Tubérculo andino.", descripcion: "Cultivo esencial y calórico. Necesita suelo profundo.", guia: ["Aporcar la tierra.", "Sol pleno."] },
+  { id: "batata", familiaId: "tuberculos", nombre: "Batata", emoji: "🍠", bg: "#ffedd5", resumen: "Sabor dulce y rica en Vitamina A.", descripcion: "Planta trepadora/rastrera cuyo tubérculo es muy nutritivo.", guia: ["No tolera heladas.", "Riego abundante."] },
+  { id: "zanahoria", familiaId: "tuberculos", nombre: "Zanahoria", emoji: "🥕", bg: "#ffedd5", resumen: "Raíz rica en carotenos.", descripcion: "Raíz naranja crujiente, necesita suelos sin piedras.", guia: ["Sembrado directo.", "Mantener la humedad constante."] },
+
+  // LEGUMINOSAS
+  { id: "arveja", familiaId: "leguminosas", nombre: "Arveja", emoji: "🫛", bg: "#dcfce7", resumen: "Legumbre trepadora verde.", descripcion: "Planta de clima fresco, produce vainas dulces.", guia: ["Necesita enrejado para trepar.", "Suelo húmedo."] },
+  { id: "lenteja", familiaId: "leguminosas", nombre: "Lenteja", emoji: "🫘", bg: "#fef3c7", resumen: "Pequeña legumbre rica en hierro.", descripcion: "Planta baja, muy resistente a la sequía.", guia: ["Siembra a voleo.", "Poco requerimiento de agua."] },
+  { id: "haba", familiaId: "leguminosas", nombre: "Haba", emoji: "🫘", bg: "#dcfce7", resumen: "Legumbre robusta de invierno.", descripcion: "Planta de gran porte y granos grandes.", guia: ["Soporta frío intenso.", "Entutorar cuando crece."] },
 ];
 
 const MODULOS = [
@@ -95,15 +83,16 @@ const MODULOS = [
   { id: 8, cultivos: ["Vacío"], disponible: true },
 ];
 
+const LILACEAS_ACEPTADA = {
+  id: "lilaceas",
+  nombre: "Liláceas",
+  emoji: "🧄",
+  bg: "#ede9fe",
+  info: "Desde Marzo 2026 hasta Junio 2026",
+  estado: "Ver modulo",
+};
+
 const SIEMBRAS_ACEPTADAS = [
-  {
-    id: "lilaceas",
-    nombre: "Liláceas",
-    emoji: "🧄",
-    bg: "#ede9fe",
-    info: "Desde Marzo 2026 hasta Junio 2026",
-    estado: "Ver modulo",
-  },
   {
     id: "tuberculos",
     nombre: "Tubérculos",
@@ -124,25 +113,20 @@ const SIEMBRAS_ACEPTADAS = [
 
 const SIEMBRAS_PENDIENTES = [
   {
-    id: "lilaceas",
-    nombre: "Liláceas",
-    emoji: "🧄",
-    bg: "#ede9fe",
-    info: "Módulo 3 · Desde Marzo 2026",
+    id: "tuberculos",
+    nombre: "Tubérculos",
+    emoji: "🥔",
+    bg: "#fef3c7",
+    info: "Módulo 2 · Desde Abril 2026",
+    cultivos: ["Papa", "Batata"],
   },
   {
-    id: "cucurbitaceas",
-    nombre: "Cucurbitáceas",
-    emoji: "🥒",
+    id: "leguminosas",
+    nombre: "Leguminosas",
+    emoji: "🫘",
     bg: "#dcfce7",
-    info: "Módulo 6 · Desde Abril 2026",
-  },
-  {
-    id: "cruciferas",
-    nombre: "Crucíferas",
-    emoji: "🥦",
-    bg: "#f0fdf4",
-    info: "Módulo 4 · Desde Mayo 2026",
+    info: "Módulo 5 · Desde Mayo 2026",
+    cultivos: ["Arveja", "Lenteja"],
   },
 ];
 
@@ -158,8 +142,9 @@ const MAYO_2026 = [
 const NAV_ITEMS = [
   { id: "siembras-pendientes", label: "Confirmar siembras" },
   { id: "siembras-aceptadas", label: "Siembras aceptadas" },
+  { id: "siembras-en-curso", label: "Siembras en curso" },
   { id: "reportes", label: "Reportes" },
-  { id: "gestion-familias", label: "Gestión de Familias" },
+  { id: "familias", label: "Familias" },
   { id: "manual", label: "Manual" },
   { id: "tutoriales", label: "Tutoriales" },
 ];
@@ -246,11 +231,10 @@ function BtnOutline({
   return (
     <button
       onClick={onClick}
-      className={`flex-1 py-2 text-xs font-semibold rounded-lg border transition-colors ${
-        danger
-          ? "border-red-400 text-red-500 hover:bg-red-50"
-          : "border-purple-500 text-purple-700 hover:bg-purple-50"
-      }`}
+      className={`flex-1 py-2 text-xs font-semibold rounded-lg border transition-colors ${danger
+        ? "border-red-400 text-red-500 hover:bg-red-50"
+        : "border-purple-500 text-purple-700 hover:bg-purple-50"
+        }`}
     >
       {label}
     </button>
@@ -282,10 +266,12 @@ function HomeScreen({
   activeNav,
   onNavSelect,
   onBell,
+  notificacionesCount = 1,
 }: {
   activeNav: string;
   onNavSelect: (id: string) => void;
   onBell: () => void;
+  notificacionesCount?: number;
 }) {
   return (
     <div className="flex flex-col h-full">
@@ -295,9 +281,11 @@ function HomeScreen({
         </span>
         <button onClick={onBell} className="relative">
           <Bell size={19} className="text-gray-500" />
-          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[8px] rounded-full w-3.5 h-3.5 flex items-center justify-center font-bold">
-            3
-          </span>
+          {notificacionesCount > 0 && (
+            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[8px] rounded-full w-3.5 h-3.5 flex items-center justify-center font-bold">
+              {notificacionesCount}
+            </span>
+          )}
         </button>
       </div>
       <div className="px-5 mb-4">
@@ -317,11 +305,10 @@ function HomeScreen({
             <button
               key={item.id}
               onClick={() => onNavSelect(item.id)}
-              className={`flex items-center text-left px-5 py-3.5 text-sm transition-colors relative ${
-                isActive
-                  ? "text-gray-900 font-semibold bg-amber-50"
-                  : "text-gray-700 hover:bg-gray-50"
-              }`}
+              className={`flex items-center text-left px-5 py-3.5 text-sm transition-colors relative ${isActive
+                ? "text-gray-900 font-semibold bg-amber-50"
+                : "text-gray-700 hover:bg-gray-50"
+                }`}
             >
               {isActive && (
                 <span className="absolute left-0 top-0 bottom-0 w-1 bg-amber-400 rounded-r-full" />
@@ -343,12 +330,16 @@ function HomeScreen({
 
 // S1 - Notificación
 function NotificationsScreen({
+  hasNotification,
   onVerFamilia,
   onAceptar,
+  onRechazar,
   onClose,
 }: {
+  hasNotification: boolean;
   onVerFamilia: () => void;
   onAceptar: () => void;
+  onRechazar: () => void;
   onClose: () => void;
 }) {
   return (
@@ -364,55 +355,96 @@ function NotificationsScreen({
       </div>
 
       {/* Notification card */}
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 mb-3">
-        <p className="text-sm font-bold text-gray-900 mb-1">
-          ¡Comenzó la temporada de siembra!
-        </p>
-        <p className="text-xs text-gray-600 mb-1 leading-relaxed">
-          Es temporada de Liláceas. Elijamos algunos cultivos para siembras.
-        </p>
-        <p className="text-[10px] text-gray-400 mb-4">
-          desde Marzo de 2026 hasta Junio de 2026
-        </p>
-        <div className="flex gap-2">
-          <button
-            onClick={onClose}
-            className="flex-1 py-1.5 text-[11px] font-semibold rounded-lg border border-red-400 text-red-500 hover:bg-red-50 transition-colors"
-          >
-            Rechazar
-          </button>
-          <button
-            onClick={onVerFamilia}
-            className="flex-1 py-1.5 text-[11px] font-semibold rounded-lg border border-purple-500 text-purple-700 hover:bg-purple-50 transition-colors"
-          >
-            Ver familia
-          </button>
-          <button
-            onClick={onAceptar}
-            className="flex-1 py-1.5 text-[11px] font-semibold rounded-lg bg-purple-700 text-white hover:bg-purple-800 transition-colors"
-          >
-            Aceptar
-          </button>
+      {hasNotification && (
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 mb-3">
+          <p className="text-sm font-bold text-gray-900 mb-1">
+            ¡Comenzó la temporada de siembra!
+          </p>
+          <p className="text-xs text-gray-600 mb-1 leading-relaxed">
+            Es temporada de Liláceas. Elijamos algunos cultivos para siembras.
+          </p>
+          <p className="text-[10px] text-gray-400 mb-4">
+            desde Marzo de 2026 hasta Junio de 2026
+          </p>
+          <div className="flex gap-2">
+            <button
+              onClick={onRechazar}
+              className="flex-1 py-1.5 text-[11px] font-semibold rounded-lg border border-red-400 text-red-500 hover:bg-red-50 transition-colors"
+            >
+              Rechazar
+            </button>
+            <button
+              onClick={onVerFamilia}
+              className="flex-1 py-1.5 text-[11px] font-semibold rounded-lg border border-purple-500 text-purple-700 hover:bg-purple-50 transition-colors"
+            >
+              Ver familia
+            </button>
+            <button
+              onClick={onAceptar}
+              className="flex-1 py-1.5 text-[11px] font-semibold rounded-lg bg-purple-700 text-white hover:bg-purple-800 transition-colors"
+            >
+              Aceptar
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
-      <p className="text-[10px] text-gray-400 text-center mt-2">
-        No hay más notificaciones
-      </p>
+      {!hasNotification && (
+        <p className="text-[10px] text-gray-400 text-center mt-2">
+          No hay más notificaciones
+        </p>
+      )}
     </div>
   );
 }
 
 // S2 - Información Familia
 function FamiliaInfoScreen({
+  readOnly = false,
+  familia,
   onVerCultivo,
   onAceptar,
+  onRechazar,
   onBack,
 }: {
+  readOnly?: boolean;
+  familia?: any;
   onVerCultivo: (cultivoId: string) => void;
-  onAceptar: () => void;
+  onAceptar?: () => void;
+  onRechazar?: () => void;
   onBack: () => void;
 }) {
+  const nombre = familia?.nombre || "Liláceas";
+  const info = familia?.info || "desde Marzo de 2026 hasta Junio de 2026";
+  const infoFamilia = {
+    lilaceas: {
+      desc: (
+        <>
+          La familia <span className="font-semibold">{nombre}</span> está compuesta por las
+          plantas que siguen la misma temporada de siembra, y comparten
+          condiciones: meteorológicas y de suelo.
+        </>
+      ),
+      temp: "10–25°C", hum: "60–70%", luz: "6–8 hs"
+    },
+    tuberculos: {
+      desc: (
+        <>
+          La familia <span className="font-semibold">{nombre}</span> agrupa plantas que desarrollan gruesos tallos subterráneos. Requieren suelos sueltos y riegos profundos.
+        </>
+      ),
+      temp: "15–20°C", hum: "70–80%", luz: "8–10 hs"
+    },
+    leguminosas: {
+      desc: (
+        <>
+          Las <span className="font-semibold">{nombre}</span> fijan nitrógeno en el suelo y sus frutos son vainas. Toleran muy bien climas templados a frescos.
+        </>
+      ),
+      temp: "12–22°C", hum: "50–60%", luz: "6–8 hs"
+    }
+  }[familia?.id as "lilaceas" | "tuberculos" | "leguminosas" || "lilaceas"];
+
   return (
     <div className="flex flex-col h-full overflow-y-auto">
       <div className="p-5 pb-2">
@@ -426,17 +458,14 @@ function FamiliaInfoScreen({
         </div>
 
         <h2 className="text-xl font-bold text-gray-900 leading-tight">
-          Liláceas
+          {nombre}
         </h2>
         <p className="text-[10px] text-gray-400 mb-3">
-          desde Marzo de 2026 hasta Junio de 2026
+          {info}
         </p>
 
         <p className="text-xs text-gray-600 leading-relaxed mb-4">
-          Agregar a la huerta una nueva familia de cultivos. La familia{" "}
-          <span className="font-semibold">Liláceas</span> está compuesta por las
-          plantas que siguen la misma temporada de siembra, y comparten
-          condiciones: meteorológicas y de suelo.
+          {infoFamilia.desc}
         </p>
 
         {/* Sensor grid */}
@@ -445,10 +474,10 @@ function FamiliaInfoScreen({
             {
               icon: "🌡️",
               label: "Temperatura",
-              val: "10–25°C",
+              val: infoFamilia.temp,
             },
-            { icon: "💧", label: "Humedad", val: "60–70%" },
-            { icon: "☀️", label: "Luz", val: "6–8 hs" },
+            { icon: "💧", label: "Humedad", val: infoFamilia.hum },
+            { icon: "☀️", label: "Luz", val: infoFamilia.luz },
           ].map((s) => (
             <div
               key={s.label}
@@ -468,7 +497,7 @@ function FamiliaInfoScreen({
 
       {/* Cultivos */}
       <div className="flex flex-col gap-1 px-5 pb-2">
-        {CULTIVOS.map((c) => (
+        {CULTIVOS.filter(c => c.familiaId === (familia?.id || "lilaceas")).map((c) => (
           <div
             key={c.id}
             className="flex items-center gap-3 py-2 border-b border-gray-100"
@@ -490,10 +519,12 @@ function FamiliaInfoScreen({
 
       {/* Actions */}
       <div className="p-5 pt-3 flex flex-col gap-2 mt-auto">
-        <div className="flex gap-2">
-          <BtnOutline label="Rechazar" onClick={onBack} danger />
-          <BtnPrimary label="Aceptar siembra" onClick={onAceptar} />
-        </div>
+        {!readOnly && (
+          <div className="flex gap-2">
+            <BtnOutline label="Rechazar" onClick={onRechazar || onBack} danger />
+            <BtnPrimary label="Aceptar siembra" onClick={onAceptar || onBack} />
+          </div>
+        )}
         <button
           onClick={onBack}
           className="text-xs text-gray-500 hover:text-gray-700 py-1"
@@ -563,9 +594,11 @@ function DetaleCultivoScreen({
 
 // S3 - Siembras aceptadas
 function SiembrasAceptadasScreen({
+  siembras,
   onSolicitud,
   onBack,
 }: {
+  siembras: typeof SIEMBRAS_ACEPTADAS;
   onSolicitud: (id: string) => void;
   onBack: () => void;
 }) {
@@ -583,7 +616,7 @@ function SiembrasAceptadasScreen({
         </h2>
       </div>
       <div className="flex flex-col gap-3 flex-1">
-        {SIEMBRAS_ACEPTADAS.map((s) => (
+        {siembras.map((s) => (
           <div
             key={s.id}
             className="flex items-center gap-3 bg-white rounded-xl border border-gray-100 shadow-sm p-3"
@@ -616,63 +649,69 @@ function SiembrasAceptadasScreen({
 
 // S4 - Seleccionar Módulo
 function SeleccionarModuloScreen({
+  familia,
   onBack,
-  onGuardar,
+  onSelect,
   configuredModulos,
 }: {
+  familia: any;
   onBack: () => void;
-  onGuardar: (moduloId: number) => void;
+  onSelect: (moduloId: number) => void;
   configuredModulos: Map<number, string[]>;
 }) {
-  const [selected, setSelected] = useState<number | null>(null);
-
   return (
     <div className="flex flex-col h-full p-5">
       {/* Header card */}
       <div className="flex items-center gap-3 mb-4 bg-purple-50 rounded-xl p-3 border border-purple-100">
-        <div className="w-10 h-10 rounded-lg bg-purple-200 flex items-center justify-center text-xl flex-shrink-0">
-          🧄
+        <div
+          className="w-10 h-10 rounded-lg flex items-center justify-center text-xl flex-shrink-0"
+          style={{ backgroundColor: familia?.bg ?? "#e9d5ff" }}
+        >
+          {familia?.emoji ?? "🌱"}
         </div>
         <div>
-          <p className="text-sm font-bold text-gray-900">Familia Liláceas</p>
+          <p className="text-sm font-bold text-gray-900">Familia {familia?.nombre}</p>
           <p className="text-[10px] text-gray-500">
-            desde Marzo de 2026 hasta Junio de 2026
+            {familia?.info ?? "Temporada de siembra"}
           </p>
         </div>
       </div>
 
-      <p className="text-xs font-semibold text-gray-800 mb-0.5">
-        Módulos disponibles
-      </p>
+      <div className="flex items-center gap-3 mb-1">
+        <button
+          onClick={onBack}
+          className="text-gray-500 hover:text-gray-700 transition-colors p-1"
+        >
+          <ArrowLeft size={17} />
+        </button>
+        <p className="text-xs font-semibold text-gray-800">
+          Módulos disponibles
+        </p>
+      </div>
       <p className="text-[10px] text-gray-500 mb-3 leading-relaxed">
         Seleccione un módulo para elegir los cultivos que se plantarán en él
       </p>
 
       <div className="grid grid-cols-2 gap-2 flex-1 content-start">
         {MODULOS.map((mod) => {
-          const isSelected = selected === mod.id;
           const configuredCultivos = configuredModulos.get(mod.id);
           const isConfigured = !!configuredCultivos;
 
           return (
             <button
               key={mod.id}
-              onClick={() => mod.disponible && setSelected(mod.id)}
+              onClick={() => mod.disponible && onSelect(mod.id)}
               disabled={!mod.disponible && !isConfigured}
-              className={`rounded-xl border p-2.5 text-left transition-all ${
-                isConfigured
-                  ? "bg-green-50 border-green-400"
-                  : !mod.disponible
-                    ? "bg-gray-100 border-gray-200 opacity-60 cursor-not-allowed"
-                    : isSelected
-                      ? "bg-purple-100 border-purple-400"
-                      : "bg-white border-gray-200 hover:border-purple-300"
-              }`}
+              className={`rounded-xl border p-2.5 text-left transition-all ${isConfigured
+                ? "bg-green-50 border-green-400"
+                : !mod.disponible
+                  ? "bg-gray-100 border-gray-200 opacity-60 cursor-not-allowed"
+                  : "bg-white border-gray-200 hover:border-purple-300"
+                }`}
             >
               <div
-                className={`w-full h-10 rounded-lg mb-1.5 flex items-center justify-center text-base ${
-                  isConfigured ? "bg-green-100" : "bg-gray-200"
-                }`}
+                className={`w-full h-10 rounded-lg mb-1.5 flex items-center justify-center text-base ${isConfigured ? "bg-green-100" : "bg-gray-200"
+                  }`}
               >
                 {isConfigured ? "✅" : mod.disponible ? "🌱" : "🌿"}
               </div>
@@ -690,57 +729,32 @@ function SeleccionarModuloScreen({
           );
         })}
       </div>
-
-      <div className="flex gap-2 mt-4">
-        <BtnOutline label="Cancelar" onClick={onBack} />
-        <BtnPrimary
-          label="Guardar"
-          onClick={() => selected !== null && onGuardar(selected)}
-        />
-      </div>
     </div>
   );
 }
 
-const TODOS_CULTIVOS = [
-  { id: "ajo", nombre: "Ajo", emoji: "🧄", bg: "#fef9c3" },
-  {
-    id: "cebolla",
-    nombre: "Cebolla",
-    emoji: "🧅",
-    bg: "#fef3c7",
-  },
-  {
-    id: "puerro",
-    nombre: "Puerro",
-    emoji: "🌿",
-    bg: "#dcfce7",
-  },
-  {
-    id: "verdeo",
-    nombre: "Verdeo",
-    emoji: "🌱",
-    bg: "#f0fdf4",
-  },
-  {
-    id: "chalota",
-    nombre: "Chalota",
-    emoji: "🧅",
-    bg: "#fce7f3",
-  },
-];
+
 
 // S4.1 - Seleccionar Cultivos para un módulo
 function SeleccionarCultivosScreen({
   moduloId,
+  familia,
+  initialCultivos = [],
   onBack,
   onSave,
 }: {
   moduloId: number;
+  familia: any;
+  initialCultivos?: string[];
   onBack: () => void;
   onSave: (cultivos: string[]) => void;
 }) {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<Set<string>>(() => {
+    const ids = initialCultivos
+      .map(nombre => CULTIVOS.find(c => c.nombre === nombre)?.id)
+      .filter(Boolean) as string[];
+    return new Set(ids);
+  });
   const [saved, setSaved] = useState(false);
 
   const toggle = (id: string) => {
@@ -753,7 +767,7 @@ function SeleccionarCultivosScreen({
   };
 
   const handleGuardar = () => {
-    const nombres = TODOS_CULTIVOS.filter((c) => selected.has(c.id)).map(
+    const nombres = CULTIVOS.filter((c) => selected.has(c.id)).map(
       (c) => c.nombre,
     );
     onSave(nombres);
@@ -784,42 +798,40 @@ function SeleccionarCultivosScreen({
           <ArrowLeft size={17} />
         </button>
         <p className="text-xs font-bold text-gray-800 text-center flex-1 px-2">
-          Cultivos para Módulo {moduloId} (Liláceas)
+          Cultivos para Módulo {moduloId} ({familia?.nombre ?? "Liláceas"})
         </p>
         <div className="w-7" />
       </div>
 
       <div className="grid grid-cols-2 gap-2 flex-1 content-start">
-        {TODOS_CULTIVOS.map((c) => {
+        {CULTIVOS.filter(c => c.familiaId === (familia?.id || "lilaceas")).map((c) => {
           const isAdded = selected.has(c.id);
           return (
-            <div
+            <button
               key={c.id}
-              className={`rounded-xl border p-2 flex items-center gap-2 transition-colors ${
-                isAdded
-                  ? "bg-green-50 border-green-300"
-                  : "bg-white border-gray-200"
-              }`}
+              onClick={() => toggle(c.id)}
+              className={`w-full text-left rounded-xl border p-2 flex items-center gap-2 transition-colors ${isAdded
+                ? "bg-green-50 border-green-300"
+                : "bg-white border-gray-200"
+                }`}
             >
               <PlantThumb emoji={c.emoji} bg={c.bg} size={32} />
               <p className="text-[10px] font-semibold text-gray-700 flex-1 truncate">
                 {c.nombre}
               </p>
-              <button
-                onClick={() => toggle(c.id)}
-                className={`flex-shrink-0 transition-colors ${
-                  isAdded
-                    ? "text-red-400 hover:text-red-600"
-                    : "text-green-500 hover:text-green-700"
-                }`}
+              <div
+                className={`flex-shrink-0 transition-colors ${isAdded
+                  ? "text-red-400"
+                  : "text-green-500"
+                  }`}
               >
                 {isAdded ? (
                   <Trash2 size={13} />
                 ) : (
                   <Plus size={14} strokeWidth={2.5} />
                 )}
-              </button>
-            </div>
+              </div>
+            </button>
           );
         })}
       </div>
@@ -834,9 +846,11 @@ function SeleccionarCultivosScreen({
 
 // S5 - Siembras pendientes
 function SiembrasPendientesScreen({
+  siembras,
   onSiembraSelect,
   onBack,
 }: {
+  siembras: typeof SIEMBRAS_PENDIENTES;
   onSiembraSelect: (id: string) => void;
   onBack: () => void;
 }) {
@@ -858,7 +872,7 @@ function SiembrasPendientesScreen({
       </p>
 
       <div className="flex flex-col gap-2 flex-1">
-        {SIEMBRAS_PENDIENTES.map((s) => (
+        {siembras.map((s) => (
           <button
             key={s.id}
             onClick={() => onSiembraSelect(s.id)}
@@ -886,9 +900,11 @@ function SiembrasPendientesScreen({
 
 // S6 - Confirmar siembra
 function ConfirmarSiembraScreen({
+  siembra,
   onConfirmar,
   onBack,
 }: {
+  siembra: any;
   onConfirmar: () => void;
   onBack: () => void;
 }) {
@@ -910,16 +926,32 @@ function ConfirmarSiembraScreen({
 
       {/* Plant summary */}
       <div className="flex items-center gap-3 mb-4">
-        <div className="w-16 h-16 rounded-xl bg-purple-100 flex items-center justify-center text-3xl flex-shrink-0">
-          🧄
+        <div
+          className="w-16 h-16 rounded-xl flex items-center justify-center text-3xl flex-shrink-0"
+          style={{ backgroundColor: siembra?.bg ?? "#ede9fe" }}
+        >
+          {siembra?.emoji ?? "🧄"}
         </div>
         <div>
-          <p className="text-sm font-bold text-gray-900">Liláceas</p>
+          <p className="text-sm font-bold text-gray-900">{siembra?.nombre ?? "Familia"}</p>
           <p className="text-[10px] text-gray-500">
-            Seco, Marrón, textura rugosa
+            {siembra?.id === "lilaceas" ? "Seco, Marrón, textura rugosa" : "Semillas listas para siembra"}
           </p>
         </div>
       </div>
+
+      {siembra?.cultivos && siembra.cultivos.length > 0 && (
+        <div className="mb-4">
+          <p className="text-xs font-semibold text-gray-700 mb-2">Cultivos seleccionados</p>
+          <div className="flex flex-wrap gap-1.5">
+            {siembra.cultivos.map((c: string) => (
+              <span key={c} className="text-[10px] bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded-full font-medium">
+                {c}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       <p className="text-xs font-semibold text-gray-700 mb-3">
         Fecha de siembra
@@ -948,13 +980,12 @@ function ConfirmarSiembraScreen({
                   key={di}
                   disabled={!day}
                   onClick={() => day && setSelectedDay(day)}
-                  className={`text-center text-[10px] py-1 rounded-full mx-0.5 my-0.5 transition-colors ${
-                    !day
-                      ? "invisible"
-                      : selectedDay === day
-                        ? "bg-red-500 text-white font-bold"
-                        : "text-red-700 hover:bg-red-200"
-                  }`}
+                  className={`text-center text-[10px] py-1 rounded-full mx-0.5 my-0.5 transition-colors ${!day
+                    ? "invisible"
+                    : selectedDay === day
+                      ? "bg-red-500 text-white font-bold"
+                      : "text-red-700 hover:bg-red-200"
+                    }`}
                 >
                   {day}
                 </button>
@@ -1143,6 +1174,106 @@ function VideoTutorialScreen({
   );
 }
 
+// ─── Familias y Siembras en curso ───────────────────────────────────────────────
+
+function SiembrasEnCursoScreen({
+  siembras,
+  onBack,
+}: {
+  siembras: any[];
+  onBack: () => void;
+}) {
+  return (
+    <div className="flex flex-col h-full p-5">
+      <div className="flex items-center gap-3 mb-1">
+        <button onClick={onBack} className="text-gray-500 hover:text-gray-700 transition-colors p-1">
+          <ArrowLeft size={17} />
+        </button>
+        <h2 className="text-base font-bold text-gray-900">Siembras en curso</h2>
+      </div>
+      <p className="text-[10px] text-gray-500 mb-4 leading-relaxed">
+        Seguimiento de las siembras que ya fueron confirmadas.
+      </p>
+
+      <div className="flex flex-col gap-2 flex-1">
+        {siembras.map((s) => (
+          <div
+            key={s.id}
+            className="flex items-center gap-3 bg-white rounded-xl border border-gray-100 shadow-sm p-3 text-left w-full"
+          >
+            <PlantThumb emoji={s.emoji} bg={s.bg} size={40} />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-gray-800">{s.nombre}</p>
+              <p className="text-[10px] text-gray-500">{s.info}</p>
+            </div>
+            <div className="flex items-center justify-center bg-green-100 text-green-700 text-[10px] font-bold px-2 py-1 rounded-full">
+              Activa
+            </div>
+          </div>
+        ))}
+        {siembras.length === 0 && (
+          <p className="text-xs text-gray-400 text-center mt-4">
+            No hay siembras en curso.
+          </p>
+        )}
+      </div>
+
+      <button onClick={onBack} className="text-xs text-gray-500 hover:text-gray-700 py-2 mt-3">
+        Volver
+      </button>
+    </div>
+  );
+}
+
+function FamiliasListScreen({
+  onFamiliaSelect,
+  onBack,
+}: {
+  onFamiliaSelect: (id: string) => void;
+  onBack: () => void;
+}) {
+  const todasLasFamilias = [
+    LILACEAS_ACEPTADA,
+    { id: "tuberculos", nombre: "Tubérculos", emoji: "🥔", bg: "#fef3c7", info: "Desde Abril 2026 hasta Agosto 2026" },
+    { id: "leguminosas", nombre: "Leguminosas", emoji: "🫘", bg: "#dcfce7", info: "Desde Mayo 2026 hasta Septiembre 2026" },
+  ];
+
+  return (
+    <div className="flex flex-col h-full p-5">
+      <div className="flex items-center gap-3 mb-1">
+        <button onClick={onBack} className="text-gray-500 hover:text-gray-700 p-1">
+          <ArrowLeft size={17} />
+        </button>
+        <h2 className="text-base font-bold text-gray-900">Familias</h2>
+      </div>
+      <p className="text-[10px] text-gray-500 mb-4 leading-relaxed">
+        Selecciona una familia para ver su información y cultivos asociados.
+      </p>
+
+      <div className="flex flex-col gap-2 flex-1">
+        {todasLasFamilias.map((f) => (
+          <button
+            key={f.id}
+            onClick={() => onFamiliaSelect(f.id)}
+            className="flex items-center gap-3 bg-white rounded-xl border border-gray-100 shadow-sm p-3 text-left hover:border-purple-200 transition-colors w-full"
+          >
+            <PlantThumb emoji={f.emoji} bg={f.bg} size={40} />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-gray-800">{f.nombre}</p>
+              <p className="text-[10px] text-gray-500">{f.info}</p>
+            </div>
+            <ChevronRight size={14} className="text-gray-400 flex-shrink-0" />
+          </button>
+        ))}
+      </div>
+
+      <button onClick={onBack} className="text-xs text-gray-500 hover:text-gray-700 py-2 mt-3">
+        Volver
+      </button>
+    </div>
+  );
+}
+
 // ─── Success toast ────────────────────────────────────────────────────────────
 
 function SuccessScreen({ onBack }: { onBack: () => void }) {
@@ -1177,6 +1308,63 @@ export default function App() {
   const [configuredModulos, setConfiguredModulos] = useState<
     Map<number, string[]>
   >(new Map());
+  const [lilaceasAceptadas, setLilaceasAceptadas] = useState(false);
+  const [lilaceasRechazadas, setLilaceasRechazadas] = useState(false);
+  const [selectedFamiliaId, setSelectedFamiliaId] = useState<string>("");
+  const [familiaToModulo, setFamiliaToModulo] = useState<Map<string, number>>(new Map());
+  const [confirmadas, setConfirmadas] = useState<string[]>([]);
+  const [familiaSource, setFamiliaSource] = useState<Screen>("notifications");
+  const hasNotification = !lilaceasAceptadas && !lilaceasRechazadas;
+
+  const currentSiembrasAceptadas = [
+    ...(lilaceasAceptadas ? [LILACEAS_ACEPTADA] : []),
+    ...SIEMBRAS_ACEPTADAS,
+  ];
+
+  const familiaSeleccionada = [LILACEAS_ACEPTADA, ...SIEMBRAS_ACEPTADAS].find(f => f.id === selectedFamiliaId);
+
+  const pendientesIdsPreexistentes = SIEMBRAS_PENDIENTES.map(p => p.id);
+  const nuevasPendientes = Array.from(familiaToModulo.entries())
+    .filter(([fId, _]) => !pendientesIdsPreexistentes.includes(fId))
+    .map(([fId, mId]) => {
+      const f = [LILACEAS_ACEPTADA, ...SIEMBRAS_ACEPTADAS].find(x => x.id === fId);
+      const cultivos = configuredModulos.get(mId) || [];
+      return {
+        id: f?.id || fId,
+        nombre: f?.nombre || fId,
+        emoji: f?.emoji || "🌱",
+        bg: f?.bg || "#f3f4f6",
+        info: `Módulo ${mId} · Desde Marzo 2026`,
+        cultivos,
+      };
+    });
+
+  const currentSiembrasPendientes = [
+    ...SIEMBRAS_PENDIENTES,
+    ...nuevasPendientes,
+  ];
+
+  const pendingSiembraSeleccionada = currentSiembrasPendientes.find(s => s.id === selectedFamiliaId);
+
+  const currentSiembrasEnCurso = [
+    {
+      id: "hojas",
+      nombre: "Hortalizas de hoja",
+      emoji: "🥬",
+      bg: "#dcfce7",
+      info: "Cosecha estimada: 15 de Junio 2026",
+    },
+    ...confirmadas.map(cId => {
+      const f = [LILACEAS_ACEPTADA, ...SIEMBRAS_ACEPTADAS].find(x => x.id === cId) || SIEMBRAS_PENDIENTES.find(x => x.id === cId);
+      return {
+        id: cId,
+        nombre: f?.nombre || cId,
+        emoji: f?.emoji || "🌱",
+        bg: f?.bg || "#f3f4f6",
+        info: "Cosecha estimada: Octubre 2026",
+      };
+    })
+  ];
 
   const goHome = () => {
     setScreen("home");
@@ -1189,8 +1377,9 @@ export default function App() {
     if (id === "manual") setScreen("manual");
     else if (id === "tutoriales") setScreen("tutoriales");
     else if (id === "siembras-aceptadas") setScreen("siembras-aceptadas");
-    else if (id === "siembras-pendientes")
-      setScreen("siembras-pendientes-screen");
+    else if (id === "siembras-pendientes") setScreen("siembras-pendientes-screen");
+    else if (id === "familias") setScreen("familias-list");
+    else if (id === "siembras-en-curso") setScreen("siembras-en-curso");
     else setScreen("home");
   };
 
@@ -1204,14 +1393,27 @@ export default function App() {
             activeNav={activeNav}
             onNavSelect={handleNavSelect}
             onBell={() => setScreen("notifications")}
+            notificacionesCount={hasNotification ? 1 : 0}
           />
         );
 
       case "notifications":
         return (
           <NotificationsScreen
-            onVerFamilia={() => setScreen("familia-info")}
-            onAceptar={() => setScreen("siembras-aceptadas")}
+            hasNotification={hasNotification}
+            onVerFamilia={() => {
+              setSelectedFamiliaId("lilaceas");
+              setFamiliaSource("notifications");
+              setScreen("familia-info");
+            }}
+            onAceptar={() => {
+              setLilaceasAceptadas(true);
+              setScreen("siembras-aceptadas");
+            }}
+            onRechazar={() => {
+              setLilaceasRechazadas(true);
+              goHome();
+            }}
             onClose={goHome}
           />
         );
@@ -1219,12 +1421,25 @@ export default function App() {
       case "familia-info":
         return (
           <FamiliaInfoScreen
+            readOnly={familiaSource !== "notifications"}
+            familia={[
+              LILACEAS_ACEPTADA,
+              { id: "tuberculos", nombre: "Tubérculos", emoji: "🥔", bg: "#fef3c7", info: "Desde Abril 2026 hasta Agosto 2026" },
+              { id: "leguminosas", nombre: "Leguminosas", emoji: "🫘", bg: "#dcfce7", info: "Desde Mayo 2026 hasta Septiembre 2026" }
+            ].find(f => f.id === selectedFamiliaId)}
             onVerCultivo={(id) => {
               setSelectedCultivo(id);
               setScreen("cultivo-detalle");
             }}
-            onAceptar={() => setScreen("siembras-aceptadas")}
-            onBack={() => setScreen("notifications")}
+            onAceptar={() => {
+              setLilaceasAceptadas(true);
+              setScreen("siembras-aceptadas");
+            }}
+            onRechazar={() => {
+              setLilaceasRechazadas(true);
+              goHome();
+            }}
+            onBack={() => setScreen(familiaSource)}
           />
         );
 
@@ -1239,7 +1454,11 @@ export default function App() {
       case "siembras-aceptadas":
         return (
           <SiembrasAceptadasScreen
-            onSolicitud={() => setScreen("seleccionar-modulo")}
+            siembras={currentSiembrasAceptadas}
+            onSolicitud={(id) => {
+              setSelectedFamiliaId(id);
+              setScreen("seleccionar-modulo");
+            }}
             onBack={goHome}
           />
         );
@@ -1247,8 +1466,9 @@ export default function App() {
       case "seleccionar-modulo":
         return (
           <SeleccionarModuloScreen
+            familia={familiaSeleccionada}
             onBack={() => setScreen("siembras-aceptadas")}
-            onGuardar={(id) => {
+            onSelect={(id) => {
               setSelectedModulo(id);
               setScreen("seleccionar-cultivos");
             }}
@@ -1260,10 +1480,15 @@ export default function App() {
         return (
           <SeleccionarCultivosScreen
             moduloId={selectedModulo}
+            familia={familiaSeleccionada}
+            initialCultivos={configuredModulos.get(selectedModulo) ?? []}
             onBack={() => setScreen("seleccionar-modulo")}
             onSave={(cultivos) => {
               setConfiguredModulos((prev) =>
                 new Map(prev).set(selectedModulo, cultivos),
+              );
+              setFamiliaToModulo((prev) =>
+                new Map(prev).set(selectedFamiliaId, selectedModulo)
               );
               setTimeout(goHome, 1200);
             }}
@@ -1273,7 +1498,11 @@ export default function App() {
       case "siembras-pendientes-screen":
         return (
           <SiembrasPendientesScreen
-            onSiembraSelect={() => setScreen("confirmar-siembra")}
+            siembras={currentSiembrasPendientes}
+            onSiembraSelect={(id) => {
+              setSelectedFamiliaId(id);
+              setScreen("confirmar-siembra");
+            }}
             onBack={goHome}
           />
         );
@@ -1281,8 +1510,34 @@ export default function App() {
       case "confirmar-siembra":
         return (
           <ConfirmarSiembraScreen
-            onConfirmar={() => setSuccess(true)}
+            siembra={pendingSiembraSeleccionada}
+            onConfirmar={() => {
+              if (pendingSiembraSeleccionada) {
+                setConfirmadas(prev => [...prev, pendingSiembraSeleccionada.id]);
+              }
+              setSuccess(true);
+            }}
             onBack={() => setScreen("siembras-pendientes-screen")}
+          />
+        );
+
+      case "familias-list":
+        return (
+          <FamiliasListScreen
+            onFamiliaSelect={(id) => {
+              setSelectedFamiliaId(id);
+              setFamiliaSource("familias-list");
+              setScreen("familia-info");
+            }}
+            onBack={goHome}
+          />
+        );
+
+      case "siembras-en-curso":
+        return (
+          <SiembrasEnCursoScreen
+            siembras={currentSiembrasEnCurso}
+            onBack={goHome}
           />
         );
 
