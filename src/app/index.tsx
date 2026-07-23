@@ -2,6 +2,8 @@ import {
   ArrowLeft,
   Bell,
   ChevronRight,
+  Droplet,
+  Home,
   Play,
   Plus,
   Search,
@@ -34,7 +36,9 @@ type Screen =
   | "siembras-pendientes-screen"
   | "confirmar-siembra"
   | "familias-list"
-  | "siembras-en-curso";
+  | "siembras-en-curso"
+  | "reportes-list"
+  | "reporte-detalle";
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
@@ -130,7 +134,7 @@ const CULTIVOS = [
     id: "arveja",
     familiaId: "leguminosas",
     nombre: "Arveja",
-    emoji: "🫛",
+    emoji: "🌱",
     bg: "#dcfce7",
     resumen: "Legumbre trepadora verde.",
     descripcion: "Planta de clima fresco, produce vainas dulces.",
@@ -140,7 +144,7 @@ const CULTIVOS = [
     id: "lenteja",
     familiaId: "leguminosas",
     nombre: "Lenteja",
-    emoji: "🫘",
+    emoji: "🥜",
     bg: "#fef3c7",
     resumen: "Pequeña legumbre rica en hierro.",
     descripcion: "Planta baja, muy resistente a la sequía.",
@@ -150,7 +154,7 @@ const CULTIVOS = [
     id: "haba",
     familiaId: "leguminosas",
     nombre: "Haba",
-    emoji: "🫘",
+    emoji: "🥜",
     bg: "#dcfce7",
     resumen: "Legumbre robusta de invierno.",
     descripcion: "Planta de gran porte y granos grandes.",
@@ -190,7 +194,7 @@ const SIEMBRAS_ACEPTADAS = [
   {
     id: "leguminosas",
     nombre: "Leguminosas",
-    emoji: "🫘",
+    emoji: "🥜",
     bg: "#dcfce7",
     info: "Desde Mayo 2026 hasta Septiembre 2026",
     estado: "Ver modulo",
@@ -209,7 +213,7 @@ const SIEMBRAS_PENDIENTES = [
   {
     id: "leguminosas",
     nombre: "Leguminosas",
-    emoji: "🫘",
+    emoji: "🥜",
     bg: "#dcfce7",
     info: "Módulo 5 · Desde Mayo 2026",
     cultivos: ["Arveja", "Lenteja"],
@@ -317,11 +321,10 @@ function BtnOutline({
   return (
     <button
       onClick={onClick}
-      className={`flex-1 py-2 text-xs font-semibold rounded-lg border transition-colors ${
-        danger
-          ? "border-red-400 text-red-500 hover:bg-red-50"
-          : "border-purple-500 text-purple-700 hover:bg-purple-50"
-      }`}
+      className={`flex-1 py-2 text-xs font-semibold rounded-lg border transition-colors ${danger
+        ? "border-red-400 text-red-500 hover:bg-red-50"
+        : "border-purple-500 text-purple-700 hover:bg-purple-50"
+        }`}
     >
       {label}
     </button>
@@ -392,11 +395,10 @@ function HomeScreen({
             <button
               key={item.id}
               onClick={() => onNavSelect(item.id)}
-              className={`flex items-center text-left px-5 py-3.5 text-sm transition-colors relative ${
-                isActive
-                  ? "text-gray-900 font-semibold bg-amber-50"
-                  : "text-gray-700 hover:bg-gray-50"
-              }`}
+              className={`flex items-center text-left px-5 py-3.5 text-sm transition-colors relative ${isActive
+                ? "text-gray-900 font-semibold bg-amber-50"
+                : "text-gray-700 hover:bg-gray-50"
+                }`}
             >
               {isActive && (
                 <span className="absolute left-0 top-0 bottom-0 w-1 bg-amber-400 rounded-r-full" />
@@ -806,18 +808,16 @@ function SeleccionarModuloScreen({
               key={mod.id}
               onClick={() => mod.disponible && onSelect(mod.id)}
               disabled={!mod.disponible && !isConfigured}
-              className={`rounded-xl border p-2.5 text-left transition-all ${
-                isConfigured
-                  ? "bg-green-50 border-green-400"
-                  : !mod.disponible
-                    ? "bg-gray-100 border-gray-200 opacity-60 cursor-not-allowed"
-                    : "bg-white border-gray-200 hover:border-purple-300"
-              }`}
+              className={`rounded-xl border p-2.5 text-left transition-all ${isConfigured
+                ? "bg-green-50 border-green-400"
+                : !mod.disponible
+                  ? "bg-gray-100 border-gray-200 opacity-60 cursor-not-allowed"
+                  : "bg-white border-gray-200 hover:border-purple-300"
+                }`}
             >
               <div
-                className={`w-full h-10 rounded-lg mb-1.5 flex items-center justify-center text-base ${
-                  isConfigured ? "bg-green-100" : "bg-gray-200"
-                }`}
+                className={`w-full h-10 rounded-lg mb-1.5 flex items-center justify-center text-base ${isConfigured ? "bg-green-100" : "bg-gray-200"
+                  }`}
               >
                 {isConfigured ? "✅" : mod.disponible ? "🌱" : "🌿"}
               </div>
@@ -916,20 +916,18 @@ function SeleccionarCultivosScreen({
             <button
               key={c.id}
               onClick={() => toggle(c.id)}
-              className={`w-full text-left rounded-xl border p-2 flex items-center gap-2 transition-colors ${
-                isAdded
-                  ? "bg-green-50 border-green-300"
-                  : "bg-white border-gray-200"
-              }`}
+              className={`w-full text-left rounded-xl border p-2 flex items-center gap-2 transition-colors ${isAdded
+                ? "bg-green-50 border-green-300"
+                : "bg-white border-gray-200"
+                }`}
             >
               <PlantThumb emoji={c.emoji} bg={c.bg} size={32} />
               <p className="text-[10px] font-semibold text-gray-700 flex-1 truncate">
                 {c.nombre}
               </p>
               <div
-                className={`flex-shrink-0 transition-colors ${
-                  isAdded ? "text-red-400" : "text-green-500"
-                }`}
+                className={`flex-shrink-0 transition-colors ${isAdded ? "text-red-400" : "text-green-500"
+                  }`}
               >
                 {isAdded ? (
                   <Trash2 size={13} />
@@ -1095,13 +1093,12 @@ function ConfirmarSiembraScreen({
                   key={di}
                   disabled={!day}
                   onClick={() => day && setSelectedDay(day)}
-                  className={`text-center text-[10px] py-1 rounded-full mx-0.5 my-0.5 transition-colors ${
-                    !day
-                      ? "invisible"
-                      : selectedDay === day
-                        ? "bg-red-500 text-white font-bold"
-                        : "text-red-700 hover:bg-red-200"
-                  }`}
+                  className={`text-center text-[10px] py-1 rounded-full mx-0.5 my-0.5 transition-colors ${!day
+                    ? "invisible"
+                    : selectedDay === day
+                      ? "bg-red-500 text-white font-bold"
+                      : "text-red-700 hover:bg-red-200"
+                    }`}
                 >
                   {day}
                 </button>
@@ -1366,7 +1363,7 @@ function FamiliasListScreen({
     {
       id: "leguminosas",
       nombre: "Leguminosas",
-      emoji: "🫘",
+      emoji: "🥜",
       bg: "#dcfce7",
       info: "Desde Mayo 2026 hasta Septiembre 2026",
     },
@@ -1410,6 +1407,187 @@ function FamiliasListScreen({
       >
         Volver
       </button>
+    </div>
+  );
+}
+
+// ─── Reportes ─────────────────────────────────────────────────────────────────
+
+function ReportesListScreen({
+  onVerReporte,
+  onBack,
+}: {
+  onVerReporte: (id: string) => void;
+  onBack: () => void;
+}) {
+  const [query, setQuery] = useState("");
+
+  const familias = [
+    { id: "lilaceas", nombre: "Liláceas", emoji: "🧄", bg: "#fef9c3" },
+    { id: "tuberculos", nombre: "Tubérculos", emoji: "🥔", bg: "#fef3c7" },
+  ];
+
+  return (
+    <div className="flex flex-col h-full p-5 relative">
+      <div className="flex items-center justify-between mb-4 mt-2">
+        <h2 className="text-xl font-bold text-gray-900 ml-1">Reportes</h2>
+        <div className="bg-white rounded-full w-7 h-7 flex items-center justify-center text-gray-900 font-extrabold border-2 border-black cursor-pointer shadow-sm text-lg">
+          ?
+        </div>
+      </div>
+
+      <div className="flex gap-2 mb-6">
+        <input
+          type="text"
+          placeholder="Escribe tu cultivo"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="flex-1 border-2 border-black p-2 px-3 text-xs focus:outline-none placeholder-gray-400"
+        />
+        <button className="bg-purple-700 w-[38px] h-[38px] flex items-center justify-center border-2 border-black text-white hover:bg-purple-800 transition-colors">
+          <Search size={18} strokeWidth={3} />
+        </button>
+      </div>
+
+      <div className="flex gap-4 mb-6">
+        <div className="flex-1 flex flex-col items-center">
+          <span className="text-[11px] text-gray-700 mb-1">Desde</span>
+          <input type="date" defaultValue="2025-03-01" className="border-2 border-black w-full text-center py-1.5 text-xs font-semibold bg-white focus:outline-none" />
+        </div>
+        <div className="flex-1 flex flex-col items-center">
+          <span className="text-[11px] text-gray-700 mb-1">Hasta</span>
+          <input type="date" defaultValue="2025-11-21" className="border-2 border-black w-full text-center py-1.5 text-xs font-semibold bg-white focus:outline-none" />
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2.5 flex-1 overflow-y-auto pb-4">
+        {familias.map(f => (
+          <div key={f.id} className="border-2 border-gray-200 flex bg-white shadow-sm h-[60px] relative">
+            <div className="w-[60px] h-full flex items-center justify-center text-3xl flex-shrink-0 border-r-2 border-gray-200" style={{ backgroundColor: f.bg }}>
+              {f.emoji}
+            </div>
+            <div className="flex-1 p-2 flex flex-col justify-center">
+              <span className="font-extrabold text-sm text-black">{f.nombre}</span>
+              <button
+                onClick={() => onVerReporte(f.id)}
+                className="text-[10px] text-blue-700 underline text-right absolute right-3 bottom-2 hover:text-blue-900"
+              >
+                Ver reporte
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-auto pt-2">
+        <button
+          onClick={onBack}
+          className="w-full py-2.5 text-xs font-semibold rounded-xl border border-purple-400 text-purple-700 hover:bg-purple-50 transition-colors"
+        >
+          Volver
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ReporteDetalleScreen({
+  familiaId,
+  onBack,
+}: {
+  familiaId: string;
+  onBack: () => void;
+}) {
+  const isLilaceas = familiaId === "lilaceas";
+  const title = isLilaceas ? "Reportes de Liláceas" : "Reportes de Tubérculos";
+  const [activeTab, setActiveTab] = useState("Actual");
+
+  return (
+    <div className="flex flex-col h-full p-5 overflow-y-auto">
+      <h2 className="text-lg font-bold text-gray-900 mb-4 mt-2 ml-1">{title}</h2>
+
+      <div className="flex gap-4 mb-4">
+        <div className="flex-1 flex flex-col items-center">
+          <span className="text-[11px] text-gray-700 mb-1">Desde</span>
+          <input type="date" defaultValue="2025-03-01" className="border-2 border-black w-full text-center py-1.5 text-[11px] font-semibold bg-white focus:outline-none" />
+        </div>
+        <div className="flex-1 flex flex-col items-center">
+          <span className="text-[11px] text-gray-700 mb-1">Hasta</span>
+          <input type="date" defaultValue="2025-11-21" className="border-2 border-black w-full text-center py-1.5 text-[11px] font-semibold bg-white focus:outline-none" />
+        </div>
+      </div>
+
+      <div className="border border-gray-200 p-2 pt-3 mb-4 bg-white shadow-sm text-[8px]">
+        <div className="flex justify-center gap-3 mb-3">
+          <span className="text-blue-500 font-bold flex items-center gap-1"><span className="w-1.5 h-0.5 bg-blue-500 rounded"></span> Luz</span>
+          <span className="text-red-500 font-bold flex items-center gap-1"><span className="w-1.5 h-0.5 bg-red-500 rounded"></span> Humedad</span>
+          <span className="text-yellow-500 font-bold flex items-center gap-1"><span className="w-1.5 h-0.5 bg-yellow-500 rounded"></span> Temperatura</span>
+        </div>
+        <div className="relative h-28 border-l border-b border-gray-300 ml-5 mb-2 mr-2">
+          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 200 100" preserveAspectRatio="none">
+            <path d="M 0,30 L 100,60 L 200,90" fill="none" stroke="#3b82f6" strokeWidth="1.5" />
+            <path d="M 0,80 L 100,60 L 200,40" fill="none" stroke="#ef4444" strokeWidth="1.5" />
+            <path d="M 0,70 L 100,70 L 200,30" fill="none" stroke="#eab308" strokeWidth="1.5" />
+            <line x1="0" y1="25" x2="200" y2="25" stroke="#f3f4f6" strokeWidth="0.5" />
+            <line x1="0" y1="50" x2="200" y2="50" stroke="#f3f4f6" strokeWidth="0.5" />
+            <line x1="0" y1="75" x2="200" y2="75" stroke="#f3f4f6" strokeWidth="0.5" />
+          </svg>
+          <div className="absolute top-0 -left-5 text-gray-400">40</div>
+          <div className="absolute top-1/4 -left-5 text-gray-400">30</div>
+          <div className="absolute top-2/4 -left-5 text-gray-400">20</div>
+          <div className="absolute top-3/4 -left-5 text-gray-400">10</div>
+          <div className="absolute bottom-0 -left-4 text-gray-400">0</div>
+        </div>
+      </div>
+
+      <div className="flex gap-2 mb-5">
+        <button onClick={() => setActiveTab("Actual")} className={`flex-1 py-1.5 text-[10px] rounded-lg border font-semibold transition-colors ${activeTab === "Actual" ? "bg-purple-600 text-white border-purple-600" : "text-purple-600 border-purple-400 hover:bg-purple-50"}`}>Actual</button>
+        <button onClick={() => setActiveTab("2024")} className={`flex-1 py-1.5 text-[10px] rounded-lg border font-semibold transition-colors ${activeTab === "2024" ? "bg-purple-600 text-white border-purple-600" : "text-purple-600 border-purple-400 hover:bg-purple-50"}`}>2024</button>
+        <button onClick={() => setActiveTab("2023")} className={`flex-1 py-1.5 text-[10px] rounded-lg border font-semibold transition-colors ${activeTab === "2023" ? "bg-purple-600 text-white border-purple-600" : "text-purple-600 border-purple-400 hover:bg-purple-50"}`}>2023</button>
+      </div>
+
+      <div className="border border-gray-300 p-2.5 mb-5 bg-white shadow-sm flex flex-col relative">
+        <span className="font-extrabold text-[13px] text-black">Total cosechado</span>
+        <span className="text-[11px] text-gray-800 font-semibold">18kg</span>
+      </div>
+
+      <div className="flex items-center gap-1.5 mb-2.5 ml-1">
+        <div className="text-black">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+        </div>
+        <span className="font-medium text-[13px] text-gray-800">Lista de acciones</span>
+      </div>
+
+      <div className="flex flex-col gap-2.5 relative">
+        <div className="border border-gray-300 flex items-stretch h-[44px] bg-white cursor-pointer relative z-0">
+          <div className="w-[44px] bg-[#e5e5e5] flex items-center justify-center text-gray-800 border-r border-gray-300">
+            <Home size={16} strokeWidth={2.5} />
+          </div>
+          <div className="flex-1 flex flex-col justify-center px-3">
+            <span className="text-[11px] font-extrabold text-black leading-tight">Despliegue de invernadero</span>
+            <span className="text-[8px] text-gray-600 font-medium">22 / 08 /2025 - 18:15:23 hs</span>
+          </div>
+        </div>
+
+        <div className="border border-gray-300 flex items-stretch h-[44px] bg-white">
+          <div className="w-[44px] bg-[#e5e5e5] flex items-center justify-center text-gray-800 border-r border-gray-300">
+            <Droplet size={16} strokeWidth={2.5} />
+          </div>
+          <div className="flex-1 flex flex-col justify-center px-3">
+            <span className="text-[11px] font-extrabold text-black leading-tight">Abrir llave de paso de ag...</span>
+            <span className="text-[8px] text-gray-600 font-medium">22 / 08 /2025 - 18:15:23 hs</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-5">
+        <button
+          onClick={onBack}
+          className="w-full py-2.5 text-xs font-semibold rounded-xl border border-purple-400 text-purple-700 hover:bg-purple-50 transition-colors"
+        >
+          Volver
+        </button>
+      </div>
     </div>
   );
 }
@@ -1531,6 +1709,7 @@ export default function App() {
       setScreen("siembras-pendientes-screen");
     else if (id === "familias") setScreen("familias-list");
     else if (id === "siembras-en-curso") setScreen("siembras-en-curso");
+    else if (id === "reportes") setScreen("reportes-list");
     else setScreen("home");
   };
 
@@ -1704,6 +1883,25 @@ export default function App() {
           <SiembrasEnCursoScreen
             siembras={currentSiembrasEnCurso}
             onBack={goHome}
+          />
+        );
+
+      case "reportes-list":
+        return (
+          <ReportesListScreen
+            onVerReporte={(id) => {
+              setSelectedFamiliaId(id);
+              setScreen("reporte-detalle");
+            }}
+            onBack={goHome}
+          />
+        );
+
+      case "reporte-detalle":
+        return (
+          <ReporteDetalleScreen
+            familiaId={selectedFamiliaId}
+            onBack={() => setScreen("reportes-list")}
           />
         );
 
