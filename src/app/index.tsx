@@ -38,7 +38,9 @@ type Screen =
   | "familias-list"
   | "siembras-en-curso"
   | "reportes-list"
-  | "reporte-detalle";
+  | "reporte-detalle"
+  | "cosecha-detalle"
+  | "cosecha-modulo-cultivos";
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
@@ -160,6 +162,39 @@ const CULTIVOS = [
     descripcion: "Planta de gran porte y granos grandes.",
     guia: ["Soporta frío intenso.", "Entutorar cuando crece."],
   },
+];
+
+// ─── Mock Data for Reports ───────────────────────────────────────────────────
+
+const generateMockEnvironmentData = () => {
+  const data = [];
+  for (let i = 0; i < 156; i++) {
+    const d = new Date(2024, 0, 1);
+    d.setDate(d.getDate() + i * 7);
+    data.push({
+      date: d,
+      luz: 40 + Math.random() * 40,
+      humedad: 30 + Math.random() * 50,
+      temperatura: 15 + Math.random() * 20,
+    });
+  }
+  return data;
+};
+const MOCK_ENVIRONMENT_DATA = generateMockEnvironmentData();
+
+const MOCK_ACTIONS_DATA = [
+  { date: new Date(2026, 6, 10, 18, 15), title: "Despliegue de invernadero", icon: "Home" },
+  { date: new Date(2026, 6, 12, 9, 30), title: "Abrir llave de paso de agua", icon: "Droplet" },
+  { date: new Date(2026, 5, 5, 14, 0), title: "Control de plagas preventivo", icon: "Home" },
+  { date: new Date(2025, 10, 15, 10, 0), title: "Rotación de cultivos", icon: "Home" },
+  { date: new Date(2025, 9, 2, 8, 45), title: "Despliegue de invernadero", icon: "Home" },
+  { date: new Date(2024, 2, 10, 11, 20), title: "Inicio de temporada", icon: "Home" },
+];
+
+const MOCK_HARVESTS = [
+  { date: new Date(2026, 5, 20), moduloId: 2, crops: { cebolla: 10, puerro: 5 } }, // Liláceas
+  { date: new Date(2025, 10, 10), moduloId: 3, crops: { papa: 20, zanahoria: 15 } }, // Tubérculos 2025
+  { date: new Date(2024, 11, 5), moduloId: 4, crops: { cebolla: 12, ajo: 8 } }, // Liláceas
 ];
 
 const MODULOS = [
@@ -295,14 +330,18 @@ function ScreenHeader({
 function BtnPrimary({
   label,
   onClick,
+  disabled,
 }: {
   label: string;
   onClick: () => void;
+  disabled?: boolean;
 }) {
   return (
     <button
       onClick={onClick}
-      className="flex-1 py-2 text-xs font-semibold text-white bg-purple-700 rounded-lg hover:bg-purple-800 transition-colors"
+      disabled={disabled}
+      className={`flex-1 py-2 text-xs font-semibold text-white rounded-lg transition-colors ${disabled ? "bg-purple-300 cursor-not-allowed" : "bg-purple-700 hover:bg-purple-800"
+        }`}
     >
       {label}
     </button>
@@ -346,6 +385,132 @@ function PlantThumb({
       style={{ width: size, height: size, background: bg }}
     >
       {emoji}
+    </div>
+  );
+}
+
+function SimpleCalendar({
+  selectedDate,
+  onSelect,
+  maxDate,
+  colorScheme = "red",
+}: {
+  selectedDate: Date | null;
+  onSelect: (date: Date) => void;
+  maxDate?: Date | null;
+  colorScheme?: "red" | "yellow";
+}) {
+  const [currentMonth, setCurrentMonth] = useState(new Date());
+
+  const year = currentMonth.getFullYear();
+  const month = currentMonth.getMonth();
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const startOffset = firstDay === 0 ? 6 : firstDay - 1;
+
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const days = ["L", "M", "X", "J", "V", "S", "D"];
+
+  const calendarDays = [];
+  for (let i = 0; i < startOffset; i++) calendarDays.push(null);
+  for (let i = 1; i <= daysInMonth; i++) calendarDays.push(i);
+
+  const monthNames = [
+    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+  ];
+
+  const colors = {
+    red: {
+      bg: "bg-red-100",
+      border: "border-red-200",
+      headerBg: "bg-red-400",
+      headerText: "text-white",
+      dayText: "text-red-500",
+      selectedBg: "bg-red-500",
+      selectedText: "text-white",
+      hoverBg: "hover:bg-red-200",
+    },
+    yellow: {
+      bg: "bg-yellow-100",
+      border: "border-yellow-200",
+      headerBg: "bg-yellow-300",
+      headerText: "text-yellow-900",
+      dayText: "text-yellow-700",
+      selectedBg: "bg-yellow-500",
+      selectedText: "text-white",
+      hoverBg: "hover:bg-yellow-200",
+    },
+  }[colorScheme];
+
+  return (
+    <div
+      className={`${colors.bg} rounded-xl overflow-hidden border ${colors.border} mb-5`}
+    >
+      <div
+        className={`${colors.headerBg} ${colors.headerText} text-center py-2 flex justify-between px-4 items-center`}
+      >
+        <button
+          onClick={() => setCurrentMonth(new Date(year, month - 1, 1))}
+          className="px-2 py-0.5 rounded hover:bg-black/10 transition-colors"
+        >
+          {"<"}
+        </button>
+        <p className="text-xs font-bold">
+          {monthNames[month]} {year}
+        </p>
+        <button
+          onClick={() => setCurrentMonth(new Date(year, month + 1, 1))}
+          className="px-2 py-0.5 rounded hover:bg-black/10 transition-colors"
+        >
+          {">"}
+        </button>
+      </div>
+      <div className="p-3">
+        <div className="grid grid-cols-7 mb-1">
+          {days.map((d) => (
+            <div
+              key={d}
+              className={`text-center text-[9px] font-semibold ${colors.dayText}`}
+            >
+              {d}
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-7 gap-y-1">
+          {calendarDays.map((day, idx) => {
+            if (!day) return <div key={`empty-${idx}`} />;
+            const date = new Date(year, month, day);
+            date.setHours(0, 0, 0, 0);
+            let max = maxDate ? new Date(maxDate) : null;
+            if (max) max.setHours(0, 0, 0, 0);
+
+            const disabled = max ? date > max : false;
+            const isSelected =
+              selectedDate &&
+              selectedDate.getDate() === day &&
+              selectedDate.getMonth() === month &&
+              selectedDate.getFullYear() === year;
+
+            return (
+              <button
+                key={day}
+                disabled={disabled}
+                onClick={() => onSelect(date)}
+                className={`text-center text-[10px] py-1 rounded-full mx-0.5 my-0.5 transition-colors ${disabled
+                  ? "opacity-30 cursor-not-allowed"
+                  : isSelected
+                    ? `${colors.selectedBg} ${colors.selectedText} font-bold`
+                    : `${colors.dayText} ${colors.hoverBg}`
+                  }`}
+              >
+                {day}
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
@@ -421,13 +586,17 @@ function HomeScreen({
 // S1 - Notificación
 function NotificationsScreen({
   hasNotification,
+  hasHarvestNotification,
   onVerFamilia,
+  onVerSiembraCosecha,
   onAceptar,
   onRechazar,
   onClose,
 }: {
   hasNotification: boolean;
+  hasHarvestNotification?: boolean;
   onVerFamilia: () => void;
+  onVerSiembraCosecha?: () => void;
   onAceptar: () => void;
   onRechazar: () => void;
   onClose: () => void;
@@ -444,6 +613,37 @@ function NotificationsScreen({
         <h2 className="text-sm font-semibold text-gray-800">Notificaciones</h2>
       </div>
 
+      {hasHarvestNotification && (
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 mb-3">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[10px] text-gray-400">24 de Julio - 10:00 hs</span>
+          </div>
+          <p className="text-sm font-bold text-gray-900 mb-1 leading-tight">
+            ¡Se acerca la cosecha de una de tus siembras!
+          </p>
+          <p className="text-xs text-gray-600 mb-1">
+            Cosecha de Tubérculos
+          </p>
+          <p className="text-[10px] text-gray-400 mb-4">
+            Desde Marzo 2026 hasta Julio 2026
+          </p>
+          <div className="flex justify-between items-center">
+            <button
+              onClick={() => { }}
+              className="text-[11px] font-semibold text-red-500 hover:text-red-700 transition-colors"
+            >
+              Descartar
+            </button>
+            <button
+              onClick={onVerSiembraCosecha}
+              className="text-[11px] font-semibold text-purple-700 hover:text-purple-900 transition-colors"
+            >
+              Ver siembra
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Notification card */}
       {hasNotification && (
         <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 mb-3">
@@ -454,7 +654,7 @@ function NotificationsScreen({
             Es temporada de Liláceas. Elijamos algunos cultivos para siembras.
           </p>
           <p className="text-[10px] text-gray-400 mb-4">
-            desde Marzo de 2026 hasta Junio de 2026
+            desde Julio de 2026 hasta Octubre de 2026
           </p>
           <div className="flex gap-2">
             <button
@@ -479,7 +679,7 @@ function NotificationsScreen({
         </div>
       )}
 
-      {!hasNotification && (
+      {!hasNotification && !hasHarvestNotification && (
         <p className="text-[10px] text-gray-400 text-center mt-2">
           No hay más notificaciones
         </p>
@@ -1002,7 +1202,6 @@ function SiembrasPendientesScreen({
   );
 }
 
-// S6 - Confirmar siembra
 function ConfirmarSiembraScreen({
   siembra,
   onConfirmar,
@@ -1012,8 +1211,7 @@ function ConfirmarSiembraScreen({
   onConfirmar: () => void;
   onBack: () => void;
 }) {
-  const [selectedDay, setSelectedDay] = useState<number | null>(null);
-  const days = ["L", "M", "X", "J", "V", "S", "D"];
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
 
   return (
     <div className="flex flex-col h-full overflow-y-auto p-5">
@@ -1071,46 +1269,17 @@ function ConfirmarSiembraScreen({
       </p>
 
       {/* Calendar */}
-      <div className="bg-red-100 rounded-xl overflow-hidden border border-red-200 mb-5">
-        <div className="bg-red-400 text-white text-center py-2">
-          <p className="text-xs font-bold">Mayo 2026</p>
-        </div>
-        <div className="p-3">
-          <div className="grid grid-cols-7 mb-1">
-            {days.map((d) => (
-              <div
-                key={d}
-                className="text-center text-[9px] font-semibold text-red-500"
-              >
-                {d}
-              </div>
-            ))}
-          </div>
-          {MAYO_2026.map((week, wi) => (
-            <div key={wi} className="grid grid-cols-7">
-              {week.map((day, di) => (
-                <button
-                  key={di}
-                  disabled={!day}
-                  onClick={() => day && setSelectedDay(day)}
-                  className={`text-center text-[10px] py-1 rounded-full mx-0.5 my-0.5 transition-colors ${!day
-                    ? "invisible"
-                    : selectedDay === day
-                      ? "bg-red-500 text-white font-bold"
-                      : "text-red-700 hover:bg-red-200"
-                    }`}
-                >
-                  {day}
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
+      <SimpleCalendar
+        selectedDate={selectedDate}
+        onSelect={(date) => setSelectedDate(date)}
+        colorScheme="red"
+      />
 
       <div className="flex gap-2">
         <BtnOutline label="Cancelar" onClick={onBack} />
-        <BtnPrimary label="Confirmar" onClick={onConfirmar} />
+        <BtnPrimary label="Confirmar" onClick={() => {
+          if (selectedDate) onConfirmar();
+        }} />
       </div>
     </div>
   );
@@ -1493,14 +1662,114 @@ function ReportesListScreen({
 
 function ReporteDetalleScreen({
   familiaId,
+  cosechasConfirmadas,
   onBack,
 }: {
   familiaId: string;
+  cosechasConfirmadas: any[];
   onBack: () => void;
 }) {
   const isLilaceas = familiaId === "lilaceas";
   const title = isLilaceas ? "Reportes de Liláceas" : "Reportes de Tubérculos";
   const [activeTab, setActiveTab] = useState("Actual");
+
+  // Date filters
+  const [fromDateStr, setFromDateStr] = useState("2026-01-01");
+  const [toDateStr, setToDateStr] = useState("2026-12-31");
+
+  const fromDate = new Date(fromDateStr + "T00:00:00");
+  const toDate = new Date(toDateStr + "T23:59:59");
+
+  // Format date to string YYYY-MM-DD
+  const formatDate = (date: Date) => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  };
+
+  const handleTabClick = (tab: string) => {
+    setActiveTab(tab);
+    if (tab === "Actual") {
+      setFromDateStr("2026-01-01");
+      setToDateStr("2026-12-31");
+    } else if (tab === "2025") {
+      setFromDateStr("2025-01-01");
+      setToDateStr("2025-12-31");
+    } else if (tab === "2024") {
+      setFromDateStr("2024-01-01");
+      setToDateStr("2024-12-31");
+    }
+  };
+
+  // Date helper for serialized dates
+  const safeDate = (d: any) => d instanceof Date ? d : new Date(d);
+
+  // Filter data
+  const filteredEnv = (MOCK_ENVIRONMENT_DATA || []).filter(d => {
+    const dDate = safeDate(d.date);
+    return dDate >= fromDate && dDate <= toDate;
+  });
+  const filteredActions = (MOCK_ACTIONS_DATA || []).filter(d => {
+    const dDate = safeDate(d.date);
+    return dDate >= fromDate && dDate <= toDate;
+  });
+  const allHarvests = [...(MOCK_HARVESTS || []), ...(cosechasConfirmadas || [])];
+  const filteredHarvests = allHarvests.filter(d => {
+    const dDate = safeDate(d.date);
+    return dDate >= fromDate && dDate <= toDate;
+  });
+
+  // Harvest calculations
+  const familiaCultivos = CULTIVOS.filter(c => c.familiaId === familiaId);
+  const cropTotals: Record<string, number> = {};
+  for (const h of filteredHarvests) {
+    for (const [cId, kg] of Object.entries(h.crops)) {
+      if (typeof kg === 'number' && kg > 0) {
+        cropTotals[cId] = (cropTotals[cId] || 0) + kg;
+      }
+    }
+  }
+
+  let totalKg = 0;
+  const matchedCrops = familiaCultivos.filter(c => cropTotals[c.id]);
+  const cropsDetails = matchedCrops.map(c => {
+    const kg = cropTotals[c.id];
+    totalKg += kg;
+    return { emoji: c.emoji, nombre: c.nombre, kg, bg: c.bg };
+  });
+
+  // SVG Chart generation
+  const buildSvgPath = (data: any[], key: string, maxVal: number) => {
+    if (data.length === 0) return "";
+    const w = 200;
+    const h = 100;
+    const step = w / (data.length > 1 ? data.length - 1 : 1);
+    const pts = data.map((d, i) => {
+      const x = i * step;
+      const y = h - (d[key] / maxVal) * h;
+      return `${x},${y}`;
+    });
+    return `M ${pts.join(" L ")}`;
+  };
+
+  const pathLuz = buildSvgPath(filteredEnv, "luz", 100);
+  const pathHum = buildSvgPath(filteredEnv, "humedad", 100);
+  const pathTemp = buildSvgPath(filteredEnv, "temperatura", 50);
+
+  // X axis labels
+  let xLabels: string[] = [];
+  if (filteredEnv.length > 0) {
+    const dates = filteredEnv.map(d => safeDate(d.date));
+    const minD = Math.min(...dates.map(d => d.getTime()));
+    const maxD = Math.max(...dates.map(d => d.getTime()));
+    const diff = maxD - minD;
+
+    xLabels = [0, 1, 2, 3].map(i => {
+      const d = new Date(minD + (diff * i) / 3);
+      return `${d.getDate()}/${d.getMonth() + 1}/${String(d.getFullYear()).slice(-2)}`;
+    });
+  }
 
   return (
     <div className="flex flex-col h-full p-5 overflow-y-auto">
@@ -1509,12 +1778,34 @@ function ReporteDetalleScreen({
       <div className="flex gap-4 mb-4">
         <div className="flex-1 flex flex-col items-center">
           <span className="text-[11px] text-gray-700 mb-1">Desde</span>
-          <input type="date" defaultValue="2025-03-01" className="border-2 border-black w-full text-center py-1.5 text-[11px] font-semibold bg-white focus:outline-none" />
+          <input
+            type="date"
+            value={fromDateStr}
+            onChange={e => {
+              setFromDateStr(e.target.value);
+              setActiveTab("");
+            }}
+            className="border-2 border-black w-full text-center py-1.5 text-[11px] font-semibold bg-white focus:outline-none"
+          />
         </div>
         <div className="flex-1 flex flex-col items-center">
           <span className="text-[11px] text-gray-700 mb-1">Hasta</span>
-          <input type="date" defaultValue="2025-11-21" className="border-2 border-black w-full text-center py-1.5 text-[11px] font-semibold bg-white focus:outline-none" />
+          <input
+            type="date"
+            value={toDateStr}
+            onChange={e => {
+              setToDateStr(e.target.value);
+              setActiveTab("");
+            }}
+            className="border-2 border-black w-full text-center py-1.5 text-[11px] font-semibold bg-white focus:outline-none"
+          />
         </div>
+      </div>
+
+      <div className="flex gap-2 mb-4">
+        <button onClick={() => handleTabClick("Actual")} className={`flex-1 py-1.5 text-[10px] rounded-lg border font-semibold transition-colors ${activeTab === "Actual" ? "bg-purple-600 text-white border-purple-600" : "text-purple-600 border-purple-400 hover:bg-purple-50"}`}>Actual</button>
+        <button onClick={() => handleTabClick("2025")} className={`flex-1 py-1.5 text-[10px] rounded-lg border font-semibold transition-colors ${activeTab === "2025" ? "bg-purple-600 text-white border-purple-600" : "text-purple-600 border-purple-400 hover:bg-purple-50"}`}>2025</button>
+        <button onClick={() => handleTabClick("2024")} className={`flex-1 py-1.5 text-[10px] rounded-lg border font-semibold transition-colors ${activeTab === "2024" ? "bg-purple-600 text-white border-purple-600" : "text-purple-600 border-purple-400 hover:bg-purple-50"}`}>2024</button>
       </div>
 
       <div className="border border-gray-200 p-2 pt-3 mb-4 bg-white shadow-sm text-[8px]">
@@ -1523,33 +1814,54 @@ function ReporteDetalleScreen({
           <span className="text-red-500 font-bold flex items-center gap-1"><span className="w-1.5 h-0.5 bg-red-500 rounded"></span> Humedad</span>
           <span className="text-yellow-500 font-bold flex items-center gap-1"><span className="w-1.5 h-0.5 bg-yellow-500 rounded"></span> Temperatura</span>
         </div>
-        <div className="relative h-28 border-l border-b border-gray-300 ml-5 mb-2 mr-2">
+        <div className="relative h-28 border-l border-b border-gray-300 ml-5 mb-5 mr-2">
           <svg className="absolute inset-0 w-full h-full" viewBox="0 0 200 100" preserveAspectRatio="none">
-            <path d="M 0,30 L 100,60 L 200,90" fill="none" stroke="#3b82f6" strokeWidth="1.5" />
-            <path d="M 0,80 L 100,60 L 200,40" fill="none" stroke="#ef4444" strokeWidth="1.5" />
-            <path d="M 0,70 L 100,70 L 200,30" fill="none" stroke="#eab308" strokeWidth="1.5" />
+            {pathLuz && <path d={pathLuz} fill="none" stroke="#3b82f6" strokeWidth="1.5" strokeLinejoin="round" />}
+            {pathHum && <path d={pathHum} fill="none" stroke="#ef4444" strokeWidth="1.5" strokeLinejoin="round" />}
+            {pathTemp && <path d={pathTemp} fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinejoin="round" />}
             <line x1="0" y1="25" x2="200" y2="25" stroke="#f3f4f6" strokeWidth="0.5" />
             <line x1="0" y1="50" x2="200" y2="50" stroke="#f3f4f6" strokeWidth="0.5" />
             <line x1="0" y1="75" x2="200" y2="75" stroke="#f3f4f6" strokeWidth="0.5" />
           </svg>
-          <div className="absolute top-0 -left-5 text-gray-400">40</div>
-          <div className="absolute top-1/4 -left-5 text-gray-400">30</div>
-          <div className="absolute top-2/4 -left-5 text-gray-400">20</div>
-          <div className="absolute top-3/4 -left-5 text-gray-400">10</div>
+          <div className="absolute top-0 -left-5 text-gray-400">100</div>
+          <div className="absolute top-1/4 -left-5 text-gray-400">75</div>
+          <div className="absolute top-2/4 -left-5 text-gray-400">50</div>
+          <div className="absolute top-3/4 -left-5 text-gray-400">25</div>
           <div className="absolute bottom-0 -left-4 text-gray-400">0</div>
-        </div>
-      </div>
 
-      <div className="flex gap-2 mb-5">
-        <button onClick={() => setActiveTab("Actual")} className={`flex-1 py-1.5 text-[10px] rounded-lg border font-semibold transition-colors ${activeTab === "Actual" ? "bg-purple-600 text-white border-purple-600" : "text-purple-600 border-purple-400 hover:bg-purple-50"}`}>Actual</button>
-        <button onClick={() => setActiveTab("2024")} className={`flex-1 py-1.5 text-[10px] rounded-lg border font-semibold transition-colors ${activeTab === "2024" ? "bg-purple-600 text-white border-purple-600" : "text-purple-600 border-purple-400 hover:bg-purple-50"}`}>2024</button>
-        <button onClick={() => setActiveTab("2023")} className={`flex-1 py-1.5 text-[10px] rounded-lg border font-semibold transition-colors ${activeTab === "2023" ? "bg-purple-600 text-white border-purple-600" : "text-purple-600 border-purple-400 hover:bg-purple-50"}`}>2023</button>
+          {/* X axis labels */}
+          {xLabels.length === 4 && (
+            <>
+              <div className="absolute -bottom-5 left-0 -translate-x-1/2 text-[7px] text-gray-400">{xLabels[0]}</div>
+              <div className="absolute -bottom-5 left-[33%] -translate-x-1/2 text-[7px] text-gray-400">{xLabels[1]}</div>
+              <div className="absolute -bottom-5 left-[66%] -translate-x-1/2 text-[7px] text-gray-400">{xLabels[2]}</div>
+              <div className="absolute -bottom-5 right-0 translate-x-1/2 text-[7px] text-gray-400">{xLabels[3]}</div>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="border border-gray-300 p-2.5 mb-5 bg-white shadow-sm flex flex-col relative">
         <span className="font-extrabold text-[13px] text-black">Total cosechado</span>
-        <span className="text-[11px] text-gray-800 font-semibold">18kg</span>
+        <span className="text-[11px] text-gray-800 font-semibold">{totalKg}kg</span>
       </div>
+
+      {cropsDetails.length > 0 && (
+        <div className="flex flex-col gap-2 mb-5">
+          <span className="font-medium text-[13px] text-gray-800 ml-1">Detalle de cosecha</span>
+          {cropsDetails.map((c, i) => (
+            <div key={i} className="border border-gray-200 flex bg-white shadow-sm h-[40px] items-center">
+              <div className="w-[40px] h-full flex items-center justify-center text-xl flex-shrink-0 border-r border-gray-200" style={{ backgroundColor: c.bg }}>
+                {c.emoji}
+              </div>
+              <div className="flex-1 px-3 flex justify-between items-center">
+                <span className="font-bold text-xs text-black">{c.nombre}</span>
+                <span className="text-xs text-gray-600 font-semibold">{c.kg} kg</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="flex items-center gap-1.5 mb-2.5 ml-1">
         <div className="text-black">
@@ -1559,25 +1871,24 @@ function ReporteDetalleScreen({
       </div>
 
       <div className="flex flex-col gap-2.5 relative">
-        <div className="border border-gray-300 flex items-stretch h-[44px] bg-white cursor-pointer relative z-0">
-          <div className="w-[44px] bg-[#e5e5e5] flex items-center justify-center text-gray-800 border-r border-gray-300">
-            <Home size={16} strokeWidth={2.5} />
-          </div>
-          <div className="flex-1 flex flex-col justify-center px-3">
-            <span className="text-[11px] font-extrabold text-black leading-tight">Despliegue de invernadero</span>
-            <span className="text-[8px] text-gray-600 font-medium">22 / 08 /2025 - 18:15:23 hs</span>
-          </div>
-        </div>
-
-        <div className="border border-gray-300 flex items-stretch h-[44px] bg-white">
-          <div className="w-[44px] bg-[#e5e5e5] flex items-center justify-center text-gray-800 border-r border-gray-300">
-            <Droplet size={16} strokeWidth={2.5} />
-          </div>
-          <div className="flex-1 flex flex-col justify-center px-3">
-            <span className="text-[11px] font-extrabold text-black leading-tight">Abrir llave de paso de ag...</span>
-            <span className="text-[8px] text-gray-600 font-medium">22 / 08 /2025 - 18:15:23 hs</span>
-          </div>
-        </div>
+        {filteredActions.length > 0 ? filteredActions.map((a, i) => {
+          const actionDate = safeDate(a.date);
+          return (
+            <div key={i} className="border border-gray-300 flex items-stretch h-[44px] bg-white">
+              <div className="w-[44px] bg-[#e5e5e5] flex items-center justify-center text-gray-800 border-r border-gray-300">
+                {a.icon === "Home" ? <Home size={16} strokeWidth={2.5} /> : <Droplet size={16} strokeWidth={2.5} />}
+              </div>
+              <div className="flex-1 flex flex-col justify-center px-3">
+                <span className="text-[11px] font-extrabold text-black leading-tight truncate">{a.title}</span>
+                <span className="text-[8px] text-gray-600 font-medium">
+                  {String(actionDate.getDate()).padStart(2, "0")} / {String(actionDate.getMonth() + 1).padStart(2, "0")} / {actionDate.getFullYear()} - {String(actionDate.getHours()).padStart(2, "0")}:{String(actionDate.getMinutes()).padStart(2, "0")} hs
+                </span>
+              </div>
+            </div>
+          );
+        }) : (
+          <p className="text-xs text-gray-500 italic ml-1">No hay acciones en este período.</p>
+        )}
       </div>
 
       <div className="mt-5">
@@ -1588,6 +1899,179 @@ function ReporteDetalleScreen({
           Volver
         </button>
       </div>
+    </div>
+  );
+}
+
+// ─── Cosecha Screens ────────────────────────────────────────────────────────────
+
+function CosechaDetalleScreen({
+  moduloId,
+  familia,
+  onBack,
+  onModuloSelect,
+  onConfirmar,
+}: {
+  moduloId: number;
+  familia: any;
+  onBack: () => void;
+  onModuloSelect: (id: number) => void;
+  onConfirmar: (date: Date) => void;
+}) {
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+
+  return (
+    <div className="flex flex-col h-full p-5 overflow-y-auto">
+      <div className="flex items-center justify-between mb-4 mt-2">
+        <button onClick={onBack} className="text-gray-500 hover:text-gray-700 p-1">
+          <ArrowLeft size={17} />
+        </button>
+        <div className="w-7" />
+      </div>
+
+      <div className="flex items-center gap-3 mb-6">
+        <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0" style={{ backgroundColor: familia?.bg ?? "#e9d5ff" }}>
+          {familia?.emoji ?? "🌱"}
+        </div>
+        <div>
+          <p className="text-lg font-bold text-gray-900">Familia {familia?.nombre ?? "Tubérculos"}</p>
+          <p className="text-[10px] text-gray-500">{familia?.info ?? "Desde Marzo 2026 hasta Julio 2026"}</p>
+        </div>
+      </div>
+
+      <p className="text-xs font-semibold text-gray-800 mb-2">Módulo Utilizado</p>
+      <p className="text-[10px] text-gray-500 mb-3">Pulse en el módulo para administrar la cosecha</p>
+
+      <div className="flex gap-3 mb-6 overflow-x-auto pb-2">
+        <button
+          onClick={() => onModuloSelect(moduloId)}
+          className="flex-shrink-0 flex items-center gap-2 border border-gray-200 rounded-xl p-2 pr-4 bg-white hover:border-purple-300 transition-colors w-full"
+        >
+          <div className="w-8 h-8 bg-amber-800/20 rounded-lg flex items-center justify-center text-amber-800 text-xs font-bold">M</div>
+          <div className="text-left">
+            <p className="text-[11px] font-bold text-gray-800">Módulo {moduloId}</p>
+            <p className="text-[8px] text-gray-500">Cultivos asignados</p>
+          </div>
+        </button>
+      </div>
+
+      <SimpleCalendar
+        selectedDate={selectedDate}
+        onSelect={(d) => setSelectedDate(d)}
+        maxDate={new Date()}
+        colorScheme="yellow"
+      />
+
+      <div className="flex gap-2 mt-auto pt-2">
+        <BtnOutline label="Volver" onClick={onBack} />
+        <BtnPrimary
+          label="Confirmar cosecha"
+          disabled={!selectedDate}
+          onClick={() => {
+            if (selectedDate) onConfirmar(selectedDate);
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function CosechaModuloCultivosScreen({
+  moduloId,
+  familia,
+  harvestData,
+  onBack,
+  onSaveHarvest,
+}: {
+  moduloId: number;
+  familia: any;
+  harvestData: Record<string, number>;
+  onBack: () => void;
+  onSaveHarvest: (data: Record<string, number>) => void;
+}) {
+  const [localData, setLocalData] = useState<Record<string, number>>(harvestData || {});
+  const [editingCultivo, setEditingCultivo] = useState<any>(null);
+  const [kgInput, setKgInput] = useState("");
+
+  const cultivosMódulo = CULTIVOS.filter(c => c.familiaId === (familia?.id || "lilaceas")).slice(0, 3);
+
+  return (
+    <div className="flex flex-col h-full p-5 relative">
+      <div className="flex flex-col gap-1 mb-5 mt-2">
+        <h2 className="text-xl font-bold text-gray-900 leading-tight">
+          Cultivos de Módulo {moduloId}
+        </h2>
+        <h2 className="text-xl font-bold text-gray-900 leading-tight mb-1">
+          ({familia?.nombre ?? "Liláceas"})
+        </h2>
+        <p className="text-[10px] text-gray-500">Seleccione un cultivo para ingresar o editar sus kilos cosechados</p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 flex-1 content-start">
+        {cultivosMódulo.map(c => {
+          const kg = localData[c.id] || 0;
+          return (
+            <button
+              key={c.id}
+              onClick={() => {
+                setEditingCultivo(c);
+                setKgInput(kg ? String(kg) : "");
+              }}
+              className="flex items-center gap-2 border border-gray-200 rounded-xl p-2 bg-white hover:border-purple-300 transition-colors text-left"
+            >
+              <PlantThumb emoji={c.emoji} bg={c.bg} size={28} />
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] font-bold text-gray-800">{c.nombre}</p>
+                <p className="text-[9px] text-gray-500">{kg > 0 ? `${kg} kg` : "0 kg"}</p>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex gap-2 mt-auto pt-2">
+        <BtnOutline label="Volver" onClick={() => onSaveHarvest(localData)} />
+        <BtnPrimary label="Guardar" onClick={() => onSaveHarvest(localData)} />
+      </div>
+
+      {editingCultivo && (
+        <div className="absolute inset-0 bg-black/40 flex items-center justify-center p-5 z-50">
+          <div className="bg-white rounded-2xl w-full p-5 shadow-xl">
+            <div className="flex items-center gap-3 mb-5">
+              <PlantThumb emoji={editingCultivo.emoji} bg={editingCultivo.bg} size={48} />
+              <div>
+                <p className="text-xl font-bold text-gray-900">{editingCultivo.nombre}</p>
+                <p className="text-xs text-gray-500">Módulo {moduloId}</p>
+              </div>
+            </div>
+
+            <p className="text-[11px] text-gray-700 mb-2 font-medium">Ingrese cantidad cosechada en kg</p>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={kgInput}
+              onChange={e => {
+                const val = e.target.value.replace(/[^0-9.]/g, '');
+                setKgInput(val);
+              }}
+              className="w-full border border-gray-300 rounded-lg p-2.5 text-sm mb-6 focus:outline-none focus:border-purple-500"
+              placeholder="Ej: 5"
+              autoFocus
+            />
+
+            <div className="flex gap-2">
+              <BtnOutline label="Cancelar" onClick={() => setEditingCultivo(null)} />
+              <BtnPrimary label="Guardar" onClick={() => {
+                const val = parseFloat(kgInput);
+                if (!isNaN(val)) {
+                  setLocalData(prev => ({ ...prev, [editingCultivo.id]: val }));
+                }
+                setEditingCultivo(null);
+              }} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1635,6 +2119,12 @@ export default function App() {
   const [confirmadas, setConfirmadas] = useState<string[]>([]);
   const [familiaSource, setFamiliaSource] = useState<Screen>("notifications");
   const hasNotification = !lilaceasAceptadas && !lilaceasRechazadas;
+
+  // Harvest states
+  const [hasHarvestNotification, setHasHarvestNotification] = useState(true);
+  const [harvestData, setHarvestData] = useState<Record<number, Record<string, number>>>({}); // moduloId -> cultivoId -> kg
+  const [cosechasConfirmadas, setCosechasConfirmadas] = useState<any[]>([]);
+  const [selectedModuloCosecha, setSelectedModuloCosecha] = useState<number>(3);
 
   const currentSiembrasAceptadas = [
     ...(lilaceasAceptadas ? [LILACEAS_ACEPTADA] : []),
@@ -1723,7 +2213,7 @@ export default function App() {
             activeNav={activeNav}
             onNavSelect={handleNavSelect}
             onBell={() => setScreen("notifications")}
-            notificacionesCount={hasNotification ? 1 : 0}
+            notificacionesCount={(hasNotification ? 1 : 0) + (hasHarvestNotification ? 1 : 0)}
           />
         );
 
@@ -1731,6 +2221,12 @@ export default function App() {
         return (
           <NotificationsScreen
             hasNotification={hasNotification}
+            hasHarvestNotification={hasHarvestNotification}
+            onVerSiembraCosecha={() => {
+              setSelectedFamiliaId("tuberculos");
+              setSelectedModuloCosecha(2);
+              setScreen("cosecha-detalle");
+            }}
             onVerFamilia={() => {
               setSelectedFamiliaId("lilaceas");
               setFamiliaSource("notifications");
@@ -1866,6 +2362,37 @@ export default function App() {
           />
         );
 
+      case "cosecha-detalle":
+        return (
+          <CosechaDetalleScreen
+            moduloId={selectedModuloCosecha}
+            familia={familiaSeleccionada ?? LILACEAS_ACEPTADA}
+            onBack={() => setScreen("notifications")}
+            onModuloSelect={(modId) => {
+              setSelectedModuloCosecha(modId);
+              setScreen("cosecha-modulo-cultivos");
+            }}
+            onConfirmar={(date) => {
+              setHasHarvestNotification(false);
+              setSuccess(true);
+            }}
+          />
+        );
+
+      case "cosecha-modulo-cultivos":
+        return (
+          <CosechaModuloCultivosScreen
+            moduloId={selectedModuloCosecha}
+            familia={familiaSeleccionada ?? LILACEAS_ACEPTADA}
+            harvestData={harvestData[selectedModuloCosecha] || {}}
+            onBack={() => setScreen("cosecha-detalle")}
+            onSaveHarvest={(data) => {
+              setHarvestData(prev => ({ ...prev, [selectedModuloCosecha]: data }));
+              setScreen("cosecha-detalle");
+            }}
+          />
+        );
+
       case "familias-list":
         return (
           <FamiliasListScreen
@@ -1901,7 +2428,43 @@ export default function App() {
         return (
           <ReporteDetalleScreen
             familiaId={selectedFamiliaId}
+            cosechasConfirmadas={cosechasConfirmadas}
             onBack={() => setScreen("reportes-list")}
+          />
+        );
+
+      case "cosecha-detalle":
+        return (
+          <CosechaDetalleScreen
+            moduloId={selectedModuloCosecha}
+            familia={familiaSeleccionada ?? LILACEAS_ACEPTADA}
+            onBack={() => setScreen("notifications")}
+            onModuloSelect={(modId) => {
+              setSelectedModuloCosecha(modId);
+              setScreen("cosecha-modulo-cultivos");
+            }}
+            onConfirmar={(date) => {
+              const crops = harvestData[selectedModuloCosecha];
+              if (crops && Object.keys(crops).length > 0) {
+                setCosechasConfirmadas(prev => [...prev, { date, moduloId: selectedModuloCosecha, crops }]);
+              }
+              setHasHarvestNotification(false);
+              setSuccess(true);
+            }}
+          />
+        );
+
+      case "cosecha-modulo-cultivos":
+        return (
+          <CosechaModuloCultivosScreen
+            moduloId={selectedModuloCosecha}
+            familia={familiaSeleccionada ?? LILACEAS_ACEPTADA}
+            harvestData={harvestData[selectedModuloCosecha] || {}}
+            onBack={() => setScreen("cosecha-detalle")}
+            onSaveHarvest={(data) => {
+              setHarvestData(prev => ({ ...prev, [selectedModuloCosecha]: data }));
+              setScreen("cosecha-detalle");
+            }}
           />
         );
 
