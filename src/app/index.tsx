@@ -1005,11 +1005,13 @@ function SeleccionarModuloScreen({
   onBack,
   onSelect,
   configuredModulos,
+  familiaToModulo,
 }: {
   familia: any;
   onBack: () => void;
   onSelect: (moduloId: number) => void;
   configuredModulos: Map<number, string[]>;
+  familiaToModulo: Map<string, number>;
 }) {
   return (
     <div className="flex flex-col h-full p-5">
@@ -1050,29 +1052,42 @@ function SeleccionarModuloScreen({
         {MODULOS.map((mod) => {
           const configuredCultivos = configuredModulos.get(mod.id);
           const isConfigured = !!configuredCultivos;
+          const occupiedByAnotherFamily = Array.from(
+            familiaToModulo.entries(),
+          ).some(
+            ([fId, assignedModulo]) =>
+              assignedModulo === mod.id && fId !== familia?.id,
+          );
+
+          const disabled =
+            (!mod.disponible && !isConfigured) || occupiedByAnotherFamily;
 
           return (
             <button
               key={mod.id}
-              onClick={() => mod.disponible && onSelect(mod.id)}
-              disabled={!mod.disponible && !isConfigured}
+              onClick={() => !disabled && onSelect(mod.id)}
+              disabled={disabled}
               className={`rounded-xl border p-2.5 text-left transition-all ${
-                isConfigured
-                  ? "bg-green-50 border-green-400"
-                  : !mod.disponible
-                    ? "bg-gray-100 border-gray-200 opacity-60 cursor-not-allowed"
+                disabled
+                  ? "bg-gray-100 border-gray-200 opacity-60 cursor-not-allowed"
+                  : isConfigured
+                    ? "bg-green-50 border-green-400"
                     : "bg-white border-gray-200 hover:border-purple-300"
               }`}
             >
               <div
                 className={`w-full h-10 rounded-lg mb-1.5 flex items-center justify-center text-base ${
-                  isConfigured ? "bg-green-100" : "bg-gray-200"
+                  disabled
+                    ? "bg-gray-200"
+                    : isConfigured
+                      ? "bg-green-100"
+                      : "bg-gray-200"
                 }`}
               >
-                {isConfigured ? "✅" : mod.disponible ? "🌱" : "🌿"}
+                {disabled ? "🚫" : isConfigured ? "✅" : "🌱"}
               </div>
               <p
-                className={`text-[10px] font-semibold ${isConfigured ? "text-green-700" : "text-gray-700"}`}
+                className={`text-[10px] font-semibold ${disabled ? "text-gray-500" : isConfigured ? "text-green-700" : "text-gray-700"}`}
               >
                 Módulo {mod.id}
               </p>
@@ -1110,8 +1125,10 @@ function SeleccionarCultivosScreen({
     return new Set(ids);
   });
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
 
   const toggle = (id: string) => {
+    setError("");
     setSelected((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -1121,6 +1138,10 @@ function SeleccionarCultivosScreen({
   };
 
   const handleGuardar = () => {
+    if (selected.size === 0) {
+      setError("Debes seleccionar al menos un cultivo para continuar");
+      return;
+    }
     const nombres = CULTIVOS.filter((c) => selected.has(c.id)).map(
       (c) => c.nombre,
     );
@@ -1192,6 +1213,7 @@ function SeleccionarCultivosScreen({
         })}
       </div>
 
+      {error ? <p className="text-xs text-red-600 mb-2">{error}</p> : null}
       <div className="flex gap-2 mt-4">
         <BtnOutline label="Cancelar" onClick={onBack} />
         <BtnPrimary label="Guardar" onClick={handleGuardar} />
@@ -1264,6 +1286,7 @@ function ConfirmarSiembraScreen({
   onBack: () => void;
 }) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [error, setError] = useState("");
 
   return (
     <div className="flex flex-col h-full overflow-y-auto p-5">
@@ -1323,16 +1346,25 @@ function ConfirmarSiembraScreen({
       {/* Calendar */}
       <SimpleCalendar
         selectedDate={selectedDate}
-        onSelect={(date) => setSelectedDate(date)}
+        onSelect={(date) => {
+          setSelectedDate(date);
+          setError("");
+        }}
         colorScheme="red"
       />
+
+      {error ? <p className="text-xs text-red-600 mt-2 mb-1">{error}</p> : null}
 
       <div className="flex gap-2">
         <BtnOutline label="Cancelar" onClick={onBack} />
         <BtnPrimary
           label="Confirmar"
           onClick={() => {
-            if (selectedDate) onConfirmar();
+            if (!selectedDate) {
+              setError("Debes seleccionar una fecha para confirmar la siembra");
+              return;
+            }
+            onConfirmar();
           }}
         />
       </div>
@@ -1847,9 +1879,15 @@ function ReporteDetalleScreen({
 
   return (
     <div className="flex flex-col h-full p-5 overflow-y-auto">
-      <h2 className="text-lg font-bold text-gray-900 mb-4 mt-2 ml-1">
-        {title}
-      </h2>
+      <div className="flex items-center gap-3 mb-4">
+        <button
+          onClick={onBack}
+          className="text-gray-500 hover:text-gray-700 p-1"
+        >
+          <ArrowLeft size={17} />
+        </button>
+        <h2 className="text-lg font-bold text-gray-900">{title}</h2>
+      </div>
 
       <div className="flex gap-4 mb-4">
         <div className="flex-1 flex flex-col items-center">
@@ -2398,7 +2436,7 @@ export default function App() {
   const currentSiembrasAceptadas = [
     ...(lilaceasAceptadas ? [LILACEAS_ACEPTADA] : []),
     ...SIEMBRAS_ACEPTADAS,
-  ];
+  ].filter((familia) => !confirmadas.includes(familia.id));
 
   const familiaSeleccionada = [LILACEAS_ACEPTADA, ...SIEMBRAS_ACEPTADAS].find(
     (f) => f.id === selectedFamiliaId,
@@ -2425,7 +2463,7 @@ export default function App() {
   const currentSiembrasPendientes = [
     ...SIEMBRAS_PENDIENTES,
     ...nuevasPendientes,
-  ];
+  ].filter((familia) => !confirmadas.includes(familia.id));
 
   const pendingSiembraSeleccionada = currentSiembrasPendientes.find(
     (s) => s.id === selectedFamiliaId,
@@ -2582,6 +2620,7 @@ export default function App() {
               setScreen("seleccionar-cultivos");
             }}
             configuredModulos={configuredModulos}
+            familiaToModulo={familiaToModulo}
           />
         );
 
