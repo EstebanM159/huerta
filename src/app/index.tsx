@@ -1,9 +1,12 @@
 import {
   ArrowLeft,
+  ArrowRight,
   Bell,
+  Bot,
   ChevronRight,
   Droplet,
   Home,
+  MessageCircle,
   Play,
   Plus,
   Search,
@@ -17,10 +20,10 @@ import { useState } from "react";
 type Screen =
   | "home"
   | "notifications"
+  | "bot"
   | "manual"
   | "manual-desvios"
   | "manual-introduccion"
-  | "manual-familias-m"
   | "manual-reportes"
   | "manual-modulos"
   | "manual-siembras"
@@ -40,7 +43,10 @@ type Screen =
   | "reportes-list"
   | "reporte-detalle"
   | "cosecha-detalle"
-  | "cosecha-modulo-cultivos";
+  | "cosecha-modulo-cultivos"
+  | "ayuda"
+  | "faq"
+  | "desvio-detalle";
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
@@ -136,7 +142,7 @@ const CULTIVOS = [
     id: "arveja",
     familiaId: "leguminosas",
     nombre: "Arveja",
-    emoji: "🌱",
+    emoji: <img src="https://img.icons8.com/doodle/96/peas--v1.png" alt="Arveja" className="w-4/5 h-4/5 object-contain" />,
     bg: "#dcfce7",
     resumen: "Legumbre trepadora verde.",
     descripcion: "Planta de clima fresco, produce vainas dulces.",
@@ -146,7 +152,7 @@ const CULTIVOS = [
     id: "lenteja",
     familiaId: "leguminosas",
     nombre: "Lenteja",
-    emoji: "🥜",
+    emoji: <img src="https://img.icons8.com/plasticine/100/lentil.png" alt="Lenteja" className="w-4/5 h-4/5 object-contain" />,
     bg: "#fef3c7",
     resumen: "Pequeña legumbre rica en hierro.",
     descripcion: "Planta baja, muy resistente a la sequía.",
@@ -156,12 +162,100 @@ const CULTIVOS = [
     id: "haba",
     familiaId: "leguminosas",
     nombre: "Haba",
-    emoji: "🥜",
+    emoji: <img src="https://img.icons8.com/stickers/100/white-beans.png" alt="Haba" className="w-4/5 h-4/5 object-contain" />,
     bg: "#dcfce7",
     resumen: "Legumbre robusta de invierno.",
     descripcion: "Planta de gran porte y granos grandes.",
     guia: ["Soporta frío intenso.", "Entutorar cuando crece."],
   },
+
+  // HOJAS
+  {
+    id: "lechuga",
+    familiaId: "hojas",
+    nombre: "Lechuga",
+    emoji: "🥬",
+    bg: "#dcfce7",
+    resumen: "Hojas frescas para ensaladas.",
+    descripcion: "Cultivo de rápido crecimiento, ideal para consumo en fresco.",
+    guia: ["Evitar sol extremo.", "Riego constante."],
+  },
+  {
+    id: "acelga",
+    familiaId: "hojas",
+    nombre: "Acelga",
+    emoji: <img src="https://img.icons8.com/external-goofy-color-kerismaker/96/external-Chard-vegetable-goofy-color-kerismaker.png" alt="Acelga" className="w-4/5 h-4/5 object-contain" />,
+    bg: "#dcfce7",
+    resumen: "Hojas grandes y nutritivas.",
+    descripcion: "Muy rústica y productiva, se pueden cortar sus hojas exteriores.",
+    guia: ["Tolera frío y calor.", "Suelo rico en materia orgánica."],
+  },
+
+  // SOLANÁCEAS
+  {
+    id: "tomate",
+    familiaId: "solanaceas",
+    nombre: "Tomate",
+    emoji: "🍅",
+    bg: "#fee2e2",
+    resumen: "Fruto jugoso y versátil.",
+    descripcion: "Requiere calor y sol. Fundamental en la huerta de verano.",
+    guia: ["Entutorar la planta.", "Poda de chupones."],
+  },
+  {
+    id: "pimiento",
+    familiaId: "solanaceas",
+    nombre: "Pimiento",
+    emoji: <img src="https://img.icons8.com/stickers/100/paprika.png" alt="Pimiento" className="w-4/5 h-4/5 object-contain" />,
+    bg: "#dcfce7",
+    resumen: "Dulce o picante.",
+    descripcion: "De lento crecimiento inicial, requiere calor para madurar.",
+    guia: ["Sensible a las heladas.", "Buen drenaje."],
+  },
+
+  // CRUCÍFERAS
+  {
+    id: "brocoli",
+    familiaId: "cruciferas",
+    nombre: "Brócoli",
+    emoji: "🥦",
+    bg: "#dcfce7",
+    resumen: "Inflorescencia verde.",
+    descripcion: "Excelente valor nutricional, prefiere climas fríos.",
+    guia: ["Cosechar antes de que abra la flor.", "Asociar con cebolla."],
+  },
+  {
+    id: "coliflor",
+    familiaId: "cruciferas",
+    nombre: "Coliflor",
+    emoji: <img src="https://img.icons8.com/external-kmg-design-outline-color-kmg-design/32/external-cauliflower-fruit-and-vegetable-kmg-design-outline-color-kmg-design.png" alt="Coliflor" className="w-4/5 h-4/5 object-contain" />,
+    bg: "#ffedd5",
+    resumen: "Inflorescencia blanca.",
+    descripcion: "Requiere un suelo rico en nutrientes y humedad constante. Es preferible tapar la cabeza con sus propias hojas para mantenerla blanca.",
+    guia: ["Atar las hojas para blanquear.", "Evitar estrés hídrico."],
+  },
+  {
+    id: "col",
+    familiaId: "cruciferas",
+    nombre: "Col",
+    emoji: <img src="https://img.icons8.com/external-filled-line-andi-nur-abdillah/64/external-cabbage-vegetable-and-fruit-filled-line-filled-line-andi-nur-abdillah.png" alt="Col" className="w-4/5 h-4/5 object-contain" />,
+    bg: "#dcfce7",
+    resumen: "Hojas grandes y apretadas.",
+    descripcion: "Cultivo de invierno muy resistente al frío. Su cabeza de hojas es comestible.",
+    guia: ["Proteger de orugas.", "Suelo firme y profundo."],
+  },
+
+  // CUCURBITÁCEAS
+  {
+    id: "zapallo",
+    familiaId: "cucurbitaceas",
+    nombre: "Zapallo",
+    emoji: "🎃",
+    bg: "#ffedd5",
+    resumen: "Fruto de gran tamaño.",
+    descripcion: "Planta rastrera que requiere mucho espacio y nutrientes.",
+    guia: ["Suelo muy abonado.", "Riego abundante sin mojar las hojas."],
+  }
 ];
 
 // ─── Mock Data for Reports ───────────────────────────────────────────────────
@@ -184,31 +278,69 @@ const MOCK_ENVIRONMENT_DATA = generateMockEnvironmentData();
 
 const MOCK_ACTIONS_DATA = [
   {
-    date: new Date(2026, 6, 10, 18, 15),
+    id: "a1",
+    familiaId: "hojas",
+    date: new Date(2026, 6, 29, 18, 15),
     title: "Despliegue de invernadero",
     icon: "Home",
+    desvio: {
+      titulo: "Exceso de temperatura",
+      familiaNombre: "Hojas de hortaliza",
+      familiaId: "hojas",
+      infoDesvio: "Temperatura detectada: 26 °C\nRango de temperatura óptima: 13 - 24 °C\n\nPor lo tanto el desvío es de +2 °C",
+      infoAccion: "Se despliega el componente invernadero.\n\nLa acción fue realizada correctamente.",
+    }
   },
   {
-    date: new Date(2026, 6, 12, 9, 30),
+    id: "a2",
+    familiaId: "tuberculos",
+    date: new Date(2026, 6, 29, 18, 15),
     title: "Abrir llave de paso de agua",
     icon: "Droplet",
+    desvio: {
+      titulo: "Falta de humedad",
+      familiaNombre: "Tubérculos",
+      familiaId: "tuberculos",
+      infoDesvio: "Humedad de suelo detectada: 30%\nRango de humedad óptima: 50 - 70%\n\nPor lo tanto el desvío es de -20%",
+      infoAccion: "Se abre la llave de paso de agua para el sistema de riego por goteo.\n\nLa acción fue realizada correctamente y la humedad está en aumento.",
+    }
   },
   {
-    date: new Date(2026, 5, 5, 14, 0),
+    id: "a3",
+    familiaId: "lilaceas",
+    date: new Date(2026, 6, 29, 18, 15),
     title: "Control de plagas preventivo",
     icon: "Home",
+    desvio: {
+      titulo: "Riesgo de plagas por humedad",
+      familiaNombre: "Liláceas",
+      familiaId: "lilaceas",
+      infoDesvio: "Humedad ambiente detectada: 85%\nRango máximo recomendado: 70%\n\nPor lo tanto el desvío es de +15%, lo cual favorece el desarrollo de hongos y plagas.",
+      infoAccion: "Se realiza la aplicación de un controlador de plagas orgánico preventivo.\n\nLa acción fue realizada correctamente.",
+    }
   },
   {
-    date: new Date(2025, 10, 15, 10, 0),
-    title: "Rotación de cultivos",
+    id: "a4",
+    familiaId: "leguminosas",
+    date: new Date(2026, 5, 15, 10, 0),
+    title: "Despliegue de malla media sombra",
     icon: "Home",
+    desvio: {
+      titulo: "Exceso de radiación solar",
+      familiaNombre: "Leguminosas",
+      familiaId: "leguminosas",
+      infoDesvio: "Índice UV detectado: 10\nRango máximo tolerable: 7\n\nPor lo tanto el desvío es de +3, riesgo de quemaduras en hojas.",
+      infoAccion: "Se despliega la malla de media sombra sobre el cultivo.\n\nLa acción fue realizada correctamente.",
+    }
   },
   {
+    id: "a5",
     date: new Date(2025, 9, 2, 8, 45),
     title: "Despliegue de invernadero",
     icon: "Home",
   },
   {
+    id: "a6",
     date: new Date(2024, 2, 10, 11, 20),
     title: "Inicio de temporada",
     icon: "Home",
@@ -236,53 +368,85 @@ const MODULOS = [
   { id: 6, cultivos: ["Vacío"], disponible: true },
   { id: 2, cultivos: ["Cebolla"], disponible: false },
   { id: 7, cultivos: ["Vacío"], disponible: true },
-  { id: 5, cultivos: ["Puerro"], disponible: false },
+  { id: 5, cultivos: ["Vacío"], disponible: true },
   { id: 8, cultivos: ["Vacío"], disponible: true },
 ];
 
-const LILACEAS_ACEPTADA = {
-  id: "lilaceas",
-  nombre: "Liláceas",
-  emoji: "🧄",
-  bg: "#ede9fe",
-  info: "Desde Marzo 2026 hasta Junio 2026",
+const CRUCIFERAS_ACEPTADA = {
+  id: "cruciferas",
+  nombre: "Crucíferas",
+  emoji: "🥦",
+  bg: "#dcfce7",
+  info: "Pendiente de configuración",
   estado: "Ver modulo",
+  cultivos: [],
 };
 
-const SIEMBRAS_ACEPTADAS = [
+const TODAS_LAS_FAMILIAS = [
+  {
+    id: "lilaceas",
+    nombre: "Liláceas",
+    emoji: "🧄",
+    bg: "#ede9fe",
+    info: "Desde Febrero hasta Junio",
+  },
   {
     id: "tuberculos",
     nombre: "Tubérculos",
     emoji: "🥔",
     bg: "#fef3c7",
-    info: "Desde Abril 2026 hasta Agosto 2026",
-    estado: "Ver modulo",
+    info: "Desde Agosto hasta Noviembre",
   },
   {
     id: "leguminosas",
     nombre: "Leguminosas",
-    emoji: "🥜",
+    emoji: <img src="https://img.icons8.com/doodle/96/peas--v1.png" alt="Leguminosas" className="w-4/5 h-4/5 object-contain" />,
     bg: "#dcfce7",
-    info: "Desde Mayo 2026 hasta Septiembre 2026",
+    info: "Desde Abril hasta Julio",
+  },
+  {
+    id: "hojas",
+    nombre: "Hortalizas de hoja",
+    emoji: "🥬",
+    bg: "#dcfce7",
+    info: "Desde Febrero hasta Noviembre",
+  },
+  {
+    id: "solanaceas",
+    nombre: "Solanáceas",
+    emoji: "🍅",
+    bg: "#fee2e2",
+    info: "Desde Septiembre hasta Diciembre",
+  },
+  { ...CRUCIFERAS_ACEPTADA, info: "Desde Marzo hasta Agosto" },
+  {
+    id: "cucurbitaceas",
+    nombre: "Cucurbitáceas",
+    emoji: "🎃",
+    bg: "#ffedd5",
+    info: "Desde Septiembre hasta Noviembre",
+  },
+];
+
+const SIEMBRAS_ACEPTADAS = [
+  {
+    id: "leguminosas",
+    nombre: "Leguminosas",
+    emoji: <img src="https://img.icons8.com/doodle/96/peas--v1.png" alt="Leguminosas" className="w-4/5 h-4/5 object-contain" />,
+    bg: "#dcfce7",
+    info: "Módulo 5 · Desde Mayo 2026 hasta Septiembre 2026",
     estado: "Ver modulo",
+    cultivos: ["Arveja", "Lenteja"],
   },
 ];
 
 const SIEMBRAS_PENDIENTES = [
   {
-    id: "tuberculos",
-    nombre: "Tubérculos",
-    emoji: "🥔",
-    bg: "#fef3c7",
-    info: "Módulo 2 · Desde Abril 2026",
-    cultivos: ["Papa", "Batata"],
-  },
-  {
     id: "leguminosas",
     nombre: "Leguminosas",
-    emoji: "🥜",
+    emoji: <img src="https://img.icons8.com/doodle/96/peas--v1.png" alt="Leguminosas" className="w-4/5 h-4/5 object-contain" />,
     bg: "#dcfce7",
-    info: "Módulo 5 · Desde Mayo 2026",
+    info: "Módulo 5 · Desde Mayo 2026 hasta Septiembre 2026",
     cultivos: ["Arveja", "Lenteja"],
   },
 ];
@@ -302,18 +466,13 @@ const NAV_ITEMS = [
   { id: "siembras-en-curso", label: "Siembras en curso" },
   { id: "reportes", label: "Reportes" },
   { id: "familias", label: "Familias" },
-  { id: "manual", label: "Manual" },
-  { id: "tutoriales", label: "Tutoriales" },
+  { id: "ayuda", label: "Ayuda" },
 ];
 
 const MANUAL_ITEMS = [
   {
     id: "manual-introduccion" as Screen,
     label: "Introducción",
-  },
-  {
-    id: "manual-familias-m" as Screen,
-    label: "Carga de nuevas familias",
   },
   {
     id: "manual-reportes" as Screen,
@@ -372,11 +531,10 @@ function BtnPrimary({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`flex-1 py-2 text-xs font-semibold text-white rounded-lg transition-colors ${
-        disabled
-          ? "bg-purple-300 cursor-not-allowed"
-          : "bg-purple-700 hover:bg-purple-800"
-      }`}
+      className={`flex-1 py-2 text-xs font-semibold text-white rounded-lg transition-colors ${disabled
+        ? "bg-purple-300 cursor-not-allowed"
+        : "bg-purple-700 hover:bg-purple-800"
+        }`}
     >
       {label}
     </button>
@@ -395,11 +553,10 @@ function BtnOutline({
   return (
     <button
       onClick={onClick}
-      className={`flex-1 py-2 text-xs font-semibold rounded-lg border transition-colors ${
-        danger
-          ? "border-red-400 text-red-500 hover:bg-red-50"
-          : "border-purple-500 text-purple-700 hover:bg-purple-50"
-      }`}
+      className={`flex-1 py-2 text-xs font-semibold rounded-lg border transition-colors ${danger
+        ? "border-red-400 text-red-500 hover:bg-red-50"
+        : "border-purple-500 text-purple-700 hover:bg-purple-50"
+        }`}
     >
       {label}
     </button>
@@ -411,7 +568,7 @@ function PlantThumb({
   bg,
   size = 40,
 }: {
-  emoji: string;
+  emoji: React.ReactNode;
   bg: string;
   size?: number;
 }) {
@@ -544,13 +701,12 @@ function SimpleCalendar({
                 key={day}
                 disabled={disabled}
                 onClick={() => onSelect(date)}
-                className={`text-center text-[10px] py-1 rounded-full mx-0.5 my-0.5 transition-colors ${
-                  disabled
-                    ? "opacity-30 cursor-not-allowed"
-                    : isSelected
-                      ? `${colors.selectedBg} ${colors.selectedText} font-bold`
-                      : `${colors.dayText} ${colors.hoverBg}`
-                }`}
+                className={`text-center text-[10px] py-1 rounded-full mx-0.5 my-0.5 transition-colors ${disabled
+                  ? "opacity-30 cursor-not-allowed"
+                  : isSelected
+                    ? `${colors.selectedBg} ${colors.selectedText} font-bold`
+                    : `${colors.dayText} ${colors.hoverBg}`
+                  }`}
               >
                 {day}
               </button>
@@ -576,11 +732,8 @@ function HomeScreen({
   notificacionesCount?: number;
 }) {
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex items-center justify-between px-5 pt-5 pb-3">
-        <span className="text-[10px] text-gray-400 font-medium tracking-wide">
-          Huerta urbana
-        </span>
+    <div className="flex flex-col h-full relative">
+      <div className="flex items-center justify-end px-5 pt-5 pb-3">
         <button onClick={onBell} className="relative">
           <Bell size={19} className="text-gray-500" />
           {notificacionesCount > 0 && (
@@ -607,11 +760,10 @@ function HomeScreen({
             <button
               key={item.id}
               onClick={() => onNavSelect(item.id)}
-              className={`flex items-center text-left px-5 py-3.5 text-sm transition-colors relative ${
-                isActive
-                  ? "text-gray-900 font-semibold bg-amber-50"
-                  : "text-gray-700 hover:bg-gray-50"
-              }`}
+              className={`flex items-center text-left px-5 py-3.5 text-sm transition-colors relative ${isActive
+                ? "text-gray-900 font-semibold bg-amber-50"
+                : "text-gray-700 hover:bg-gray-50"
+                }`}
             >
               {isActive && (
                 <span className="absolute left-0 top-0 bottom-0 w-1 bg-amber-400 rounded-r-full" />
@@ -627,6 +779,16 @@ function HomeScreen({
           Cerrar Sesión
         </button>
       </div>
+
+      {/* Floating Chatbot */}
+      <div className="absolute bottom-4 right-4">
+        <button
+          onClick={() => onNavSelect("bot")}
+          className="bg-purple-600 hover:bg-purple-700 text-white p-3 rounded-full shadow-lg transition-transform hover:scale-105 flex items-center justify-center"
+        >
+          <Bot size={22} />
+        </button>
+      </div>
     </div>
   );
 }
@@ -635,18 +797,24 @@ function HomeScreen({
 function NotificationsScreen({
   hasNotification,
   hasHarvestNotification,
+  hasDesvioNotification,
   onVerFamilia,
   onVerSiembraCosecha,
   onAceptar,
   onRechazar,
+  onDescartarDesvio,
+  onVerDesvio,
   onClose,
 }: {
   hasNotification: boolean;
   hasHarvestNotification?: boolean;
+  hasDesvioNotification?: boolean;
   onVerFamilia: () => void;
   onVerSiembraCosecha?: () => void;
   onAceptar: () => void;
   onRechazar: () => void;
+  onDescartarDesvio?: () => void;
+  onVerDesvio?: (id: string) => void;
   onClose: () => void;
 }) {
   return (
@@ -661,11 +829,41 @@ function NotificationsScreen({
         <h2 className="text-sm font-semibold text-gray-800">Notificaciones</h2>
       </div>
 
+      {hasDesvioNotification && (
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 mb-3">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[10px] text-gray-400">
+              29 de Julio - 18:15 hs
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 mb-1 text-red-500">
+            <span className="font-bold text-sm">Exceso de temperatura</span>
+          </div>
+          <p className="text-xs text-gray-600 mb-2 leading-relaxed">
+            Se ha detectado un desvío en la temperatura de Hojas de hortaliza.
+          </p>
+          <div className="flex justify-between items-center mt-2">
+            <button
+              onClick={onDescartarDesvio}
+              className="text-[11px] font-semibold text-gray-500 hover:text-gray-700 transition-colors"
+            >
+              Descartar
+            </button>
+            <button
+              onClick={() => onVerDesvio && onVerDesvio("a1")}
+              className="text-[11px] font-semibold text-purple-700 hover:text-purple-900 transition-colors"
+            >
+              Ver detalle
+            </button>
+          </div>
+        </div>
+      )}
+
       {hasHarvestNotification && (
         <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 mb-3">
           <div className="flex items-center justify-between mb-1">
             <span className="text-[10px] text-gray-400">
-              24 de Julio - 10:00 hs
+              29 de Julio - 18:15 hs
             </span>
           </div>
           <p className="text-sm font-bold text-gray-900 mb-1 leading-tight">
@@ -677,7 +875,7 @@ function NotificationsScreen({
           </p>
           <div className="flex justify-between items-center">
             <button
-              onClick={() => {}}
+              onClick={() => { }}
               className="text-[11px] font-semibold text-red-500 hover:text-red-700 transition-colors"
             >
               Descartar
@@ -695,14 +893,19 @@ function NotificationsScreen({
       {/* Notification card */}
       {hasNotification && (
         <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 mb-3">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[10px] text-gray-400">
+              29 de Julio - 18:15 hs
+            </span>
+          </div>
           <p className="text-sm font-bold text-gray-900 mb-1">
             ¡Comenzó la temporada de siembra!
           </p>
           <p className="text-xs text-gray-600 mb-1 leading-relaxed">
-            Es temporada de Liláceas. Elijamos algunos cultivos para siembras.
+            Es temporada de Crucíferas. Elijamos algunos cultivos para siembras.
           </p>
           <p className="text-[10px] text-gray-400 mb-4">
-            desde Julio de 2026 hasta Octubre de 2026
+            Desde Marzo hasta Agosto
           </p>
           <div className="flex gap-2">
             <button
@@ -727,7 +930,7 @@ function NotificationsScreen({
         </div>
       )}
 
-      {!hasNotification && !hasHarvestNotification && (
+      {!hasNotification && !hasHarvestNotification && !hasDesvioNotification && (
         <p className="text-[10px] text-gray-400 text-center mt-2">
           No hay más notificaciones
         </p>
@@ -791,7 +994,49 @@ function FamiliaInfoScreen({
       hum: "50–60%",
       luz: "6–8 hs",
     },
-  }[(familia?.id as "lilaceas" | "tuberculos" | "leguminosas") || "lilaceas"];
+    hojas: {
+      desc: (
+        <>
+          Las <span className="font-semibold">{nombre}</span> tienen un rápido crecimiento y necesitan buena hidratación para no volverse amargas.
+        </>
+      ),
+      temp: "10–20°C",
+      hum: "70–85%",
+      luz: "4–6 hs",
+    },
+    solanaceas: {
+      desc: (
+        <>
+          Las <span className="font-semibold">{nombre}</span> son muy exigentes en luz y nutrientes. Ideales para la temporada de verano.
+        </>
+      ),
+      temp: "20–30°C",
+      hum: "50–70%",
+      luz: "8–10 hs",
+    },
+    cruciferas: {
+      desc: (
+        <>
+          Las <span className="font-semibold">{nombre}</span> prosperan en climas más fríos y requieren suelos ricos en nitrógeno.
+        </>
+      ),
+      temp: "10–22°C",
+      hum: "60–80%",
+      luz: "6–8 hs",
+    },
+    cucurbitaceas: {
+      desc: (
+        <>
+          Las <span className="font-semibold">{nombre}</span> suelen ser rastreras y requieren mucho espacio, abundante abono y riego regular sin mojar las hojas.
+        </>
+      ),
+      temp: "18–28°C",
+      hum: "60–75%",
+      luz: "8–10 hs",
+    }
+  };
+
+  const infoData = (infoFamilia as any)[familia?.id] || infoFamilia.lilaceas;
 
   return (
     <div className="flex flex-col h-full overflow-y-auto">
@@ -811,7 +1056,7 @@ function FamiliaInfoScreen({
         <p className="text-[10px] text-gray-400 mb-3">{info}</p>
 
         <p className="text-xs text-gray-600 leading-relaxed mb-4">
-          {infoFamilia.desc}
+          {infoData.desc}
         </p>
 
         {/* Sensor grid */}
@@ -820,10 +1065,10 @@ function FamiliaInfoScreen({
             {
               icon: "🌡️",
               label: "Temperatura",
-              val: infoFamilia.temp,
+              val: infoData.temp,
             },
-            { icon: "💧", label: "Humedad", val: infoFamilia.hum },
-            { icon: "☀️", label: "Luz", val: infoFamilia.luz },
+            { icon: "💧", label: "Humedad", val: infoData.hum },
+            { icon: "☀️", label: "Luz", val: infoData.luz },
           ].map((s) => (
             <div
               key={s.label}
@@ -950,7 +1195,15 @@ function SiembrasAceptadasScreen({
   onSolicitud,
   onBack,
 }: {
-  siembras: typeof SIEMBRAS_ACEPTADAS;
+  siembras: Array<{
+    id: string;
+    nombre: string;
+    emoji: React.ReactNode;
+    bg: string;
+    info: string;
+    estado: string;
+    cultivos: string[];
+  }>;
   onSolicitud: (id: string) => void;
   onBack: () => void;
 }) {
@@ -967,6 +1220,9 @@ function SiembrasAceptadasScreen({
           Siembras aceptadas
         </h2>
       </div>
+      <p className="text-[10px] text-gray-500 mb-4 leading-relaxed">
+        Seleccione una siembra para elegir su modulo y cultivos a sembrar
+      </p>
       <div className="flex flex-col gap-3 flex-1">
         {siembras.map((s) => (
           <div
@@ -976,9 +1232,14 @@ function SiembrasAceptadasScreen({
             <PlantThumb emoji={s.emoji} bg={s.bg} size={44} />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-gray-800">{s.nombre}</p>
-              <p className="text-[10px] text-gray-500 leading-tight">
+              <p className="text-[10px] text-gray-500 leading-tight mb-1">
                 {s.info}
               </p>
+              {s.cultivos && s.cultivos.length > 0 && (
+                <p className="text-[9px] text-purple-700 font-medium">
+                  {s.cultivos.join(", ")}
+                </p>
+              )}
             </div>
             <button
               onClick={() => onSolicitud(s.id)}
@@ -1067,22 +1328,20 @@ function SeleccionarModuloScreen({
               key={mod.id}
               onClick={() => !disabled && onSelect(mod.id)}
               disabled={disabled}
-              className={`rounded-xl border p-2.5 text-left transition-all ${
-                disabled
-                  ? "bg-gray-100 border-gray-200 opacity-60 cursor-not-allowed"
-                  : isConfigured
-                    ? "bg-green-50 border-green-400"
-                    : "bg-white border-gray-200 hover:border-purple-300"
-              }`}
+              className={`rounded-xl border p-2.5 text-left transition-all ${disabled
+                ? "bg-gray-100 border-gray-200 opacity-60 cursor-not-allowed"
+                : isConfigured
+                  ? "bg-green-50 border-green-400"
+                  : "bg-white border-gray-200 hover:border-purple-300"
+                }`}
             >
               <div
-                className={`w-full h-10 rounded-lg mb-1.5 flex items-center justify-center text-base ${
-                  disabled
-                    ? "bg-gray-200"
-                    : isConfigured
-                      ? "bg-green-100"
-                      : "bg-gray-200"
-                }`}
+                className={`w-full h-10 rounded-lg mb-1.5 flex items-center justify-center text-base ${disabled
+                  ? "bg-gray-200"
+                  : isConfigured
+                    ? "bg-green-100"
+                    : "bg-gray-200"
+                  }`}
               >
                 {disabled ? "🚫" : isConfigured ? "✅" : "🌱"}
               </div>
@@ -1187,20 +1446,18 @@ function SeleccionarCultivosScreen({
             <button
               key={c.id}
               onClick={() => toggle(c.id)}
-              className={`w-full text-left rounded-xl border p-2 flex items-center gap-2 transition-colors ${
-                isAdded
-                  ? "bg-green-50 border-green-300"
-                  : "bg-white border-gray-200"
-              }`}
+              className={`w-full text-left rounded-xl border p-2 flex items-center gap-2 transition-colors ${isAdded
+                ? "bg-green-50 border-green-300"
+                : "bg-white border-gray-200"
+                }`}
             >
               <PlantThumb emoji={c.emoji} bg={c.bg} size={32} />
               <p className="text-[10px] font-semibold text-gray-700 flex-1 truncate">
                 {c.nombre}
               </p>
               <div
-                className={`flex-shrink-0 transition-colors ${
-                  isAdded ? "text-red-400" : "text-green-500"
-                }`}
+                className={`flex-shrink-0 transition-colors ${isAdded ? "text-red-400" : "text-green-500"
+                  }`}
               >
                 {isAdded ? (
                   <Trash2 size={13} />
@@ -1228,7 +1485,14 @@ function SiembrasPendientesScreen({
   onSiembraSelect,
   onBack,
 }: {
-  siembras: typeof SIEMBRAS_PENDIENTES;
+  siembras: Array<{
+    id: string;
+    nombre: string;
+    emoji: React.ReactNode;
+    bg: string;
+    info: string;
+    cultivos: string[];
+  }>;
   onSiembraSelect: (id: string) => void;
   onBack: () => void;
 }) {
@@ -1259,7 +1523,12 @@ function SiembrasPendientesScreen({
             <PlantThumb emoji={s.emoji} bg={s.bg} size={40} />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-gray-800">{s.nombre}</p>
-              <p className="text-[10px] text-gray-500">{s.info}</p>
+              <p className="text-[10px] text-gray-500 mb-1">{s.info}</p>
+              {s.cultivos && s.cultivos.length > 0 && (
+                <p className="text-[9px] text-purple-700 font-medium">
+                  {s.cultivos.join(", ")}
+                </p>
+              )}
             </div>
             <ChevronRight size={14} className="text-gray-400 flex-shrink-0" />
           </button>
@@ -1350,6 +1619,7 @@ function ConfirmarSiembraScreen({
           setSelectedDate(date);
           setError("");
         }}
+        maxDate={new Date()}
         colorScheme="red"
       />
 
@@ -1548,9 +1818,11 @@ function VideoTutorialScreen({
 function SiembrasEnCursoScreen({
   siembras,
   onBack,
+  onCosechar,
 }: {
   siembras: any[];
   onBack: () => void;
+  onCosechar?: (id: string) => void;
 }) {
   return (
     <div className="flex flex-col h-full p-5">
@@ -1578,9 +1850,18 @@ function SiembrasEnCursoScreen({
               <p className="text-sm font-semibold text-gray-800">{s.nombre}</p>
               <p className="text-[10px] text-gray-500">{s.info}</p>
             </div>
-            <div className="flex items-center justify-center bg-green-100 text-green-700 text-[10px] font-bold px-2 py-1 rounded-full">
-              Activa
-            </div>
+            {s.listaParaCosechar ? (
+              <button
+                onClick={() => onCosechar && onCosechar(s.id)}
+                className="flex items-center justify-center bg-purple-600 text-white hover:bg-purple-700 transition-colors text-[10px] font-bold px-3 py-1.5 rounded-full shadow-sm"
+              >
+                Cosechar
+              </button>
+            ) : (
+              <div className="flex items-center justify-center bg-green-100 text-green-700 text-[10px] font-bold px-2 py-1 rounded-full">
+                Activa
+              </div>
+            )}
           </div>
         ))}
         {siembras.length === 0 && (
@@ -1607,23 +1888,7 @@ function FamiliasListScreen({
   onFamiliaSelect: (id: string) => void;
   onBack: () => void;
 }) {
-  const todasLasFamilias = [
-    LILACEAS_ACEPTADA,
-    {
-      id: "tuberculos",
-      nombre: "Tubérculos",
-      emoji: "🥔",
-      bg: "#fef3c7",
-      info: "Desde Abril 2026 hasta Agosto 2026",
-    },
-    {
-      id: "leguminosas",
-      nombre: "Leguminosas",
-      emoji: "🥜",
-      bg: "#dcfce7",
-      info: "Desde Mayo 2026 hasta Septiembre 2026",
-    },
-  ];
+  const todasLasFamilias = TODAS_LAS_FAMILIAS;
 
   return (
     <div className="flex flex-col h-full p-5">
@@ -1670,15 +1935,25 @@ function FamiliasListScreen({
 // ─── Reportes ─────────────────────────────────────────────────────────────────
 
 function ReportesListScreen({
+  fromDateStr,
+  setFromDateStr,
+  toDateStr,
+  setToDateStr,
   onVerReporte,
   onBack,
 }: {
+  fromDateStr: string;
+  setFromDateStr: (v: string) => void;
+  toDateStr: string;
+  setToDateStr: (v: string) => void;
   onVerReporte: (id: string) => void;
   onBack: () => void;
 }) {
   const [query, setQuery] = useState("");
+  const [showTooltip, setShowTooltip] = useState(false);
 
   const familias = [
+    { id: "hojas", nombre: "Hortalizas de hoja", emoji: "🥬", bg: "#dcfce7" },
     { id: "lilaceas", nombre: "Liláceas", emoji: "🧄", bg: "#fef9c3" },
     { id: "tuberculos", nombre: "Tubérculos", emoji: "🥔", bg: "#fef3c7" },
   ];
@@ -1687,8 +1962,21 @@ function ReportesListScreen({
     <div className="flex flex-col h-full p-5 relative">
       <div className="flex items-center justify-between mb-4 mt-2">
         <h2 className="text-xl font-bold text-gray-900 ml-1">Reportes</h2>
-        <div className="bg-white rounded-full w-7 h-7 flex items-center justify-center text-gray-900 font-extrabold border-2 border-black cursor-pointer shadow-sm text-lg">
-          ?
+        <div className="relative flex-shrink-0">
+          <div
+            onClick={() => setShowTooltip(!showTooltip)}
+            className="bg-white rounded-full w-7 h-7 flex items-center justify-center text-gray-900 font-extrabold border-2 border-black cursor-pointer shadow-sm text-lg"
+          >
+            ?
+          </div>
+          {showTooltip && (
+            <div className="absolute right-0 top-9 w-52 bg-gray-900 text-white text-[10px] p-3 rounded-xl shadow-lg z-50">
+              <div className="absolute -top-1.5 right-2 w-3 h-3 bg-gray-900 transform rotate-45"></div>
+              <p className="relative z-10 leading-relaxed">
+                Aquí podés ver el historial detallado de ambiente (temperatura, luz, humedad) y las cosechas de cada familia.
+              </p>
+            </div>
+          )}
         </div>
       </div>
 
@@ -1710,7 +1998,8 @@ function ReportesListScreen({
           <span className="text-[11px] text-gray-700 mb-1">Desde</span>
           <input
             type="date"
-            defaultValue="2025-03-01"
+            value={fromDateStr}
+            onChange={(e) => setFromDateStr(e.target.value)}
             className="border-2 border-black w-full text-center py-1.5 text-xs font-semibold bg-white focus:outline-none"
           />
         </div>
@@ -1718,37 +2007,42 @@ function ReportesListScreen({
           <span className="text-[11px] text-gray-700 mb-1">Hasta</span>
           <input
             type="date"
-            defaultValue="2025-11-21"
+            value={toDateStr}
+            onChange={(e) => setToDateStr(e.target.value)}
             className="border-2 border-black w-full text-center py-1.5 text-xs font-semibold bg-white focus:outline-none"
           />
         </div>
       </div>
 
       <div className="flex flex-col gap-2.5 flex-1 overflow-y-auto pb-4">
-        {familias.map((f) => (
-          <div
-            key={f.id}
-            className="border-2 border-gray-200 flex bg-white shadow-sm h-[60px] relative"
-          >
+        {familias
+          .filter((f) =>
+            f.nombre.toLowerCase().includes(query.trim().toLowerCase())
+          )
+          .map((f) => (
             <div
-              className="w-[60px] h-full flex items-center justify-center text-3xl flex-shrink-0 border-r-2 border-gray-200"
-              style={{ backgroundColor: f.bg }}
+              key={f.id}
+              className="border-2 border-gray-200 flex bg-white shadow-sm h-[60px] relative"
             >
-              {f.emoji}
-            </div>
-            <div className="flex-1 p-2 flex flex-col justify-center">
-              <span className="font-extrabold text-sm text-black">
-                {f.nombre}
-              </span>
-              <button
-                onClick={() => onVerReporte(f.id)}
-                className="text-[10px] text-blue-700 underline text-right absolute right-3 bottom-2 hover:text-blue-900"
+              <div
+                className="w-[60px] h-full flex items-center justify-center text-3xl flex-shrink-0 border-r-2 border-gray-200"
+                style={{ backgroundColor: f.bg }}
               >
-                Ver reporte
-              </button>
+                {f.emoji}
+              </div>
+              <div className="flex-1 p-2 flex flex-col justify-center">
+                <span className="font-extrabold text-sm text-black">
+                  {f.nombre}
+                </span>
+                <button
+                  onClick={() => onVerReporte(f.id)}
+                  className="text-[10px] text-blue-700 underline text-right absolute right-3 bottom-2 hover:text-blue-900"
+                >
+                  Ver reporte
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
       </div>
 
       <div className="mt-auto pt-2">
@@ -1763,22 +2057,103 @@ function ReportesListScreen({
   );
 }
 
+const getMonthName = (month: number) => {
+  const months = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+  return months[month];
+};
+const formatActionDate = (date: Date) => {
+  return `${date.getDate()} de ${getMonthName(date.getMonth())} - ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")} hs`;
+};
+
+function DesvioDetalleScreen({
+  actionId,
+  onBack,
+}: {
+  actionId: string;
+  onBack: () => void;
+}) {
+  const action = MOCK_ACTIONS_DATA.find((a) => a.id === actionId);
+  if (!action || !action.desvio) return null;
+
+  let emoji = "🌱";
+  let bg = "#f3f4f6";
+  if (action.desvio.familiaId === "tuberculos") { emoji = "🥔"; bg = "#fef3c7"; }
+  else if (action.desvio.familiaId === "lilaceas") { emoji = "🧄"; bg = "#ede9fe"; }
+  else if (action.desvio.familiaId === "hojas") { emoji = "🥬"; bg = "#dcfce7"; }
+  else if (action.desvio.familiaId === "leguminosas") { emoji = "🥜"; bg = "#ffedd5"; }
+
+  return (
+    <div className="flex flex-col h-full p-5 bg-white overflow-y-auto">
+      <div className="flex items-center justify-between mb-4">
+        <button
+          onClick={onBack}
+          className="text-gray-500 hover:text-gray-700 p-1"
+        >
+          <ArrowLeft size={17} />
+        </button>
+        <div className="w-7" />
+      </div>
+
+      <div className="flex items-center gap-2 text-red-500 mb-4 mt-2">
+        <span className="text-2xl">🌡️</span>
+        <h2 className="text-xl font-bold text-black">{action.desvio.titulo}</h2>
+      </div>
+
+      <div className="flex gap-4 mb-6">
+        <div
+          className="w-20 h-20 rounded-xl flex items-center justify-center text-4xl"
+          style={{ backgroundColor: bg }}
+        >
+          {emoji}
+        </div>
+        <div className="flex flex-col justify-center">
+          <h3 className="text-lg font-bold text-gray-800">{action.desvio.familiaNombre}</h3>
+          <p className="text-xs text-gray-500 mt-1">
+            {formatActionDate(action.date)}
+          </p>
+        </div>
+      </div>
+
+      <h4 className="text-sm font-bold text-gray-700 mb-2 mt-2">Información del desvío</h4>
+      <p className="text-xs text-gray-600 whitespace-pre-line leading-relaxed mb-6">
+        {action.desvio.infoDesvio}
+      </p>
+
+      <h4 className="text-sm font-bold text-gray-700 mb-2 mt-2">Información de la acción realizada</h4>
+      <p className="text-xs text-gray-600 whitespace-pre-line leading-relaxed flex-1">
+        {action.desvio.infoAccion}
+      </p>
+    </div>
+  );
+}
+
 function ReporteDetalleScreen({
   familiaId,
   cosechasConfirmadas,
+  fromDateStr,
+  setFromDateStr,
+  toDateStr,
+  setToDateStr,
   onBack,
+  onVerDesvio,
 }: {
   familiaId: string;
   cosechasConfirmadas: any[];
+  fromDateStr: string;
+  setFromDateStr: (v: string) => void;
+  toDateStr: string;
+  setToDateStr: (v: string) => void;
   onBack: () => void;
+  onVerDesvio: (id: string) => void;
 }) {
-  const isLilaceas = familiaId === "lilaceas";
-  const title = isLilaceas ? "Reportes de Liláceas" : "Reportes de Tubérculos";
-  const [activeTab, setActiveTab] = useState("Actual");
+  let familyName = familiaId;
+  if (familiaId === "lilaceas") familyName = "Liláceas";
+  else if (familiaId === "tuberculos") familyName = "Tubérculos";
+  else if (familiaId === "hojas") familyName = "Hortalizas de hoja";
+  else if (familiaId === "cruciferas") familyName = "Crucíferas";
 
-  // Date filters
-  const [fromDateStr, setFromDateStr] = useState("2026-01-01");
-  const [toDateStr, setToDateStr] = useState("2026-12-31");
+  const title = `Reportes de ${familyName}`;
+  const [activeTab, setActiveTab] = useState("");
 
   const fromDate = new Date(fromDateStr + "T00:00:00");
   const toDate = new Date(toDateStr + "T23:59:59");
@@ -1791,43 +2166,91 @@ function ReporteDetalleScreen({
     return `${y}-${m}-${d}`;
   };
 
+  const changeYear = (dateStr: string, year: string) => {
+    if (!dateStr) return dateStr;
+    const parts = dateStr.split("-");
+    if (parts.length !== 3) return dateStr;
+    return `${year}-${parts[1]}-${parts[2]}`;
+  };
+
   const handleTabClick = (tab: string) => {
     setActiveTab(tab);
     if (tab === "Actual") {
-      setFromDateStr("2026-01-01");
-      setToDateStr("2026-12-31");
+      setFromDateStr(changeYear(fromDateStr, "2026"));
+      setToDateStr(changeYear(toDateStr, "2026"));
     } else if (tab === "2025") {
-      setFromDateStr("2025-01-01");
-      setToDateStr("2025-12-31");
+      setFromDateStr(changeYear(fromDateStr, "2025"));
+      setToDateStr(changeYear(toDateStr, "2025"));
     } else if (tab === "2024") {
-      setFromDateStr("2024-01-01");
-      setToDateStr("2024-12-31");
+      setFromDateStr(changeYear(fromDateStr, "2024"));
+      setToDateStr(changeYear(toDateStr, "2024"));
     }
   };
 
   // Date helper for serialized dates
   const safeDate = (d: any) => (d instanceof Date ? d : new Date(d));
 
-  // Filter data
-  const filteredEnv = (MOCK_ENVIRONMENT_DATA || []).filter((d) => {
-    const dDate = safeDate(d.date);
-    return dDate >= fromDate && dDate <= toDate;
-  });
-  const filteredActions = (MOCK_ACTIONS_DATA || []).filter((d) => {
-    const dDate = safeDate(d.date);
-    return dDate >= fromDate && dDate <= toDate;
-  });
+  // Data setup
+  const familiaCultivos = CULTIVOS.filter((c) => c.familiaId === familiaId);
+  const familiaCropIds = new Set(familiaCultivos.map(c => c.id));
+
   const allHarvests = [
     ...(MOCK_HARVESTS || []),
     ...(cosechasConfirmadas || []),
   ];
-  const filteredHarvests = allHarvests.filter((d) => {
+
+  let relevantHarvests = allHarvests.filter(h =>
+    Object.keys(h.crops || {}).some(cId => familiaCropIds.has(cId))
+  );
+
+  if (familiaId === "hojas") {
+    relevantHarvests.push({ date: new Date(2026, 7, 15), crops: {} });
+  } else if (familiaId === "tuberculos") {
+    relevantHarvests.push({ date: new Date(2026, 6, 29), crops: {} });
+  }
+
+  // Filter data
+  const filteredEnv = (MOCK_ENVIRONMENT_DATA || [])
+    .filter((d) => {
+      const dDate = safeDate(d.date);
+      return dDate >= fromDate && dDate <= toDate;
+    })
+    .map((d) => {
+      const dDate = safeDate(d.date);
+      // Growing period is ~120 days before harvest
+      const isGrowing = relevantHarvests.some(h => {
+        const hDate = safeDate(h.date);
+        const diffDays = (hDate.getTime() - dDate.getTime()) / (1000 * 3600 * 24);
+        return diffDays >= 0 && diffDays <= 120;
+      });
+
+      if (!isGrowing) {
+        return { ...d, luz: 0, humedad: 0, temperatura: 0 };
+      }
+      return d;
+    });
+
+  const filteredActions = MOCK_ACTIONS_DATA.filter((a) => {
+    // @ts-ignore
+    if (a.familiaId && a.familiaId !== familiaId) return false;
+    const d = safeDate(a.date);
+    if (d < fromDate || d > toDate) return false;
+
+    // Only include actions if they occurred during an active growing period
+    const isGrowing = relevantHarvests.some(h => {
+      const hDate = safeDate(h.date);
+      const diffDays = (hDate.getTime() - d.getTime()) / (1000 * 3600 * 24);
+      return diffDays >= 0 && diffDays <= 120;
+    });
+    return isGrowing;
+  });
+
+  const filteredHarvests = relevantHarvests.filter((d) => {
     const dDate = safeDate(d.date);
     return dDate >= fromDate && dDate <= toDate;
   });
 
   // Harvest calculations
-  const familiaCultivos = CULTIVOS.filter((c) => c.familiaId === familiaId);
   const cropTotals: Record<string, number> = {};
   for (const h of filteredHarvests) {
     for (const [cId, kg] of Object.entries(h.crops)) {
@@ -2102,7 +2525,8 @@ function ReporteDetalleScreen({
             return (
               <div
                 key={i}
-                className="border border-gray-300 flex items-stretch h-[44px] bg-white"
+                onClick={() => a.desvio && onVerDesvio(a.id)}
+                className={`border border-gray-300 flex items-stretch h-[44px] bg-white ${a.desvio ? "cursor-pointer hover:bg-gray-50" : ""}`}
               >
                 <div className="w-[44px] bg-[#e5e5e5] flex items-center justify-center text-gray-800 border-r border-gray-300">
                   {a.icon === "Home" ? (
@@ -2116,11 +2540,7 @@ function ReporteDetalleScreen({
                     {a.title}
                   </span>
                   <span className="text-[8px] text-gray-600 font-medium">
-                    {String(actionDate.getDate()).padStart(2, "0")} /{" "}
-                    {String(actionDate.getMonth() + 1).padStart(2, "0")} /{" "}
-                    {actionDate.getFullYear()} -{" "}
-                    {String(actionDate.getHours()).padStart(2, "0")}:
-                    {String(actionDate.getMinutes()).padStart(2, "0")} hs
+                    {formatActionDate(actionDate)}
                   </span>
                 </div>
               </div>
@@ -2150,17 +2570,20 @@ function ReporteDetalleScreen({
 function CosechaDetalleScreen({
   moduloId,
   familia,
+  allLoaded = true,
   onBack,
   onModuloSelect,
   onConfirmar,
 }: {
   moduloId: number;
   familia: any;
+  allLoaded?: boolean;
   onBack: () => void;
   onModuloSelect: (id: number) => void;
   onConfirmar: (date: Date) => void;
 }) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [showValidation, setShowValidation] = useState(false);
 
   return (
     <div className="flex flex-col h-full p-5 overflow-y-auto">
@@ -2222,15 +2645,26 @@ function CosechaDetalleScreen({
         colorScheme="yellow"
       />
 
-      <div className="flex gap-2 mt-auto pt-2">
-        <BtnOutline label="Volver" onClick={onBack} />
-        <BtnPrimary
-          label="Confirmar cosecha"
-          disabled={!selectedDate}
-          onClick={() => {
-            if (selectedDate) onConfirmar(selectedDate);
-          }}
-        />
+      <div className="flex gap-2 mt-auto pt-2 flex-col">
+        {showValidation && !allLoaded && (
+          <p className="text-[10px] text-red-600 bg-red-50 py-1.5 px-3 rounded-lg text-center font-bold">
+            Debe cargar los kilos cosechados de todos los cultivos.
+          </p>
+        )}
+        <div className="flex gap-2">
+          <BtnOutline label="Volver" onClick={onBack} />
+          <BtnPrimary
+            label="Confirmar cosecha"
+            disabled={!selectedDate}
+            onClick={() => {
+              if (!allLoaded) {
+                setShowValidation(true);
+                return;
+              }
+              if (selectedDate && allLoaded) onConfirmar(selectedDate);
+            }}
+          />
+        </div>
       </div>
     </div>
   );
@@ -2283,13 +2717,14 @@ function CosechaModuloCultivosScreen({
 
       <div className="grid grid-cols-2 gap-3 flex-1 content-start">
         {cultivosMódulo.map((c) => {
-          const kg = localData[c.id] || 0;
+          const kg = localData[c.id];
+          const isLoaded = kg !== undefined && kg !== null && !Number.isNaN(kg);
           return (
             <button
               key={c.id}
               onClick={() => {
                 setEditingCultivo(c);
-                setKgInput(kg ? String(kg) : "");
+                setKgInput(isLoaded ? String(kg) : "");
               }}
               className="flex items-center gap-2 border border-gray-200 rounded-xl p-2 bg-white hover:border-purple-300 transition-colors text-left"
             >
@@ -2299,7 +2734,7 @@ function CosechaModuloCultivosScreen({
                   {c.nombre}
                 </p>
                 <p className="text-[9px] text-gray-500">
-                  {kg > 0 ? `${kg} kg` : "0 kg"}
+                  {isLoaded ? `${kg} kg` : "Falta cargar kg"}
                 </p>
               </div>
             </button>
@@ -2383,16 +2818,21 @@ function CosechaModuloCultivosScreen({
 
 // ─── Success toast ────────────────────────────────────────────────────────────
 
-function SuccessScreen({ onBack }: { onBack: () => void }) {
+function SuccessScreen({
+  data,
+  onBack,
+}: {
+  data: { title: string; msg: string };
+  onBack: () => void;
+}) {
   return (
     <div className="flex flex-col items-center justify-center h-full p-8 text-center">
       <div className="text-5xl mb-4">🌱</div>
       <h2 className="text-base font-bold text-gray-900 mb-2">
-        ¡Siembra confirmada!
+        {data.title}
       </h2>
       <p className="text-xs text-gray-500 mb-6 leading-relaxed">
-        Tu siembra de Liláceas fue registrada exitosamente. La podés seguir
-        desde la sección de siembras.
+        {data.msg}
       </p>
       <button
         onClick={onBack}
@@ -2404,6 +2844,147 @@ function SuccessScreen({ onBack }: { onBack: () => void }) {
   );
 }
 
+function BotScreen({ onBack }: { onBack: () => void }) {
+  const [messages, setMessages] = useState<{ role: "bot" | "user"; text: string }[]>([
+    { role: "bot", text: "¡Hola! Soy tu asistente de la huerta. ¿En qué te puedo ayudar hoy?" },
+  ]);
+  const [input, setInput] = useState("");
+
+  const handleSend = () => {
+    if (!input.trim()) return;
+    setMessages((prev) => [...prev, { role: "user", text: input.trim() }]);
+    setInput("");
+    setTimeout(() => {
+      setMessages((prev) => [
+        ...prev,
+        { role: "bot", text: "En este momento no puedo conectarme, pero pronto estaré disponible para ayudarte." },
+      ]);
+    }, 1000);
+  };
+
+  return (
+    <div className="flex flex-col h-full bg-gray-50">
+      <div className="flex items-center gap-3 p-5 bg-white border-b border-gray-100">
+        <button onClick={onBack} className="text-gray-500 hover:text-gray-700 transition-colors p-1">
+          <ArrowLeft size={17} />
+        </button>
+        <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-600">
+          <MessageCircle size={16} />
+        </div>
+        <h2 className="text-base font-bold text-gray-900">Asistente</h2>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-4">
+        {messages.map((m, i) => (
+          <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+            <div
+              className={`max-w-[80%] rounded-2xl p-3 text-sm ${m.role === "user"
+                ? "bg-purple-600 text-white rounded-tr-none"
+                : "bg-white text-gray-800 border border-gray-100 shadow-sm rounded-tl-none"
+                }`}
+            >
+              {m.text}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="p-4 bg-white border-t border-gray-100">
+        <div className="flex items-center gap-2 bg-gray-50 rounded-full border border-gray-200 p-1 px-4">
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleSend()}
+            placeholder="Escribe un mensaje..."
+            className="flex-1 bg-transparent py-2 text-sm focus:outline-none"
+          />
+          <button
+            onClick={handleSend}
+            disabled={!input.trim()}
+            className={`p-1.5 rounded-full transition-colors ${input.trim() ? "bg-purple-600 text-white" : "bg-gray-200 text-gray-400"
+              }`}
+          >
+            <ArrowRight size={16} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Ayuda Screens ────────────────────────────────────────────────────────────
+
+function AyudaScreen({
+  onSelect,
+  onClose,
+}: {
+  onSelect: (s: Screen) => void;
+  onClose: () => void;
+}) {
+  const items = [
+    { id: "manual" as Screen, label: "Manual" },
+    { id: "tutoriales" as Screen, label: "Tutoriales" },
+    { id: "faq" as Screen, label: "Preguntas Frecuentes" },
+  ];
+  return (
+    <div className="flex flex-col h-full p-5">
+      <ScreenHeader title="Ayuda" onBack={onClose} onClose={onClose} />
+      <p className="text-[10px] text-gray-500 mb-4 leading-relaxed">
+        Selecciona una opción para obtener ayuda sobre el uso de la aplicación.
+      </p>
+      <ul className="flex flex-col gap-0.5 flex-1">
+        {items.map((item) => (
+          <li key={item.id}>
+            <button
+              onClick={() => onSelect(item.id)}
+              className="w-full text-left text-xs py-2 px-1 text-gray-800 hover:text-purple-700 hover:bg-purple-50 rounded-md transition-colors flex items-start gap-2"
+            >
+              <span className="mt-0.5 text-gray-400">•</span>
+              {item.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button
+        onClick={onClose}
+        className="text-xs text-gray-500 hover:text-gray-700 py-2 mt-3"
+      >
+        Volver
+      </button>
+    </div>
+  );
+}
+
+function FaqScreen({
+  onBack,
+  onClose,
+}: {
+  onBack: () => void;
+  onClose: () => void;
+}) {
+  const faqs = [
+    { q: "¿Qué debo hacer si me surge una alerta de desvío?", a: "Los desvíos generan una notificación que debes atender. Sigue las instrucciones de la alerta para corregir las condiciones del módulo." },
+    { q: "¿Puedo ver el historial de cosechas de años anteriores?", a: "Sí, desde la sección de Reportes puedes filtrar por año para ver el historial completo de cosechas anteriores." },
+    { q: "¿Cómo cambio las fechas de los reportes?", a: "Dentro del reporte de cada familia, puedes usar los botones de 2025 o 2024, o elegir fechas manualmente desde los selectores de fecha en la parte superior." },
+    { q: "¿Qué significa que una siembra esté en curso?", a: "Significa que la siembra fue confirmada y está activa en uno de tus módulos. Desde aquí podrás ver su progreso hasta que esté lista para cosechar." },
+  ];
+  return (
+    <div className="flex flex-col h-full p-5 overflow-y-auto">
+      <ScreenHeader title="Ayuda" onBack={onBack} onClose={onClose} />
+      <h2 className="text-base font-semibold text-gray-900 mb-3">Preguntas Frecuentes</h2>
+      <div className="flex flex-col gap-4 flex-1">
+        {faqs.map((faq, i) => (
+          <div key={i} className="border-b border-gray-100 pb-3">
+            <p className="text-xs font-bold text-gray-800 mb-1">{faq.q}</p>
+            <p className="text-[11px] text-gray-600 leading-relaxed">{faq.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ─── Main App ─────────────────────────────────────────────────────────────────
 
 export default function App() {
@@ -2411,19 +2992,28 @@ export default function App() {
   const [activeNav, setActiveNav] = useState("siembras-pendientes");
   const [selectedCultivo, setSelectedCultivo] = useState<string>("cebolla");
   const [selectedModulo, setSelectedModulo] = useState<number>(3);
-  const [success, setSuccess] = useState(false);
+  const [successMsg, setSuccessMsg] = useState<{ title: string, msg: string } | null>(null);
   const [configuredModulos, setConfiguredModulos] = useState<
     Map<number, string[]>
-  >(new Map());
-  const [lilaceasAceptadas, setLilaceasAceptadas] = useState(false);
-  const [lilaceasRechazadas, setLilaceasRechazadas] = useState(false);
+  >(new Map([
+    [2, ["papa", "batata", "zanahoria"]],
+    [1, []],
+    [5, ["Arveja", "Lenteja"]]
+  ]));
+  const [nuevaSiembraAceptada, setNuevaSiembraAceptada] = useState(false);
+  const [nuevaSiembraRechazada, setNuevaSiembraRechazada] = useState(false);
   const [selectedFamiliaId, setSelectedFamiliaId] = useState<string>("");
   const [familiaToModulo, setFamiliaToModulo] = useState<Map<string, number>>(
-    new Map(),
+    new Map([
+      ["tuberculos", 2],
+      ["hojas", 1],
+      ["leguminosas", 5]
+    ]),
   );
   const [confirmadas, setConfirmadas] = useState<string[]>([]);
   const [familiaSource, setFamiliaSource] = useState<Screen>("notifications");
-  const hasNotification = !lilaceasAceptadas && !lilaceasRechazadas;
+  const [desvioSource, setDesvioSource] = useState<Screen>("notifications");
+  const hasNotification = !nuevaSiembraAceptada && !nuevaSiembraRechazada;
 
   // Harvest states
   const [hasHarvestNotification, setHasHarvestNotification] = useState(true);
@@ -2433,20 +3023,19 @@ export default function App() {
   const [cosechasConfirmadas, setCosechasConfirmadas] = useState<any[]>([]);
   const [selectedModuloCosecha, setSelectedModuloCosecha] = useState<number>(3);
 
-  const currentSiembrasAceptadas = [
-    ...(lilaceasAceptadas ? [LILACEAS_ACEPTADA] : []),
-    ...SIEMBRAS_ACEPTADAS,
-  ].filter((familia) => !confirmadas.includes(familia.id));
+  // Desvios & actions states
+  const [hasDesvioNotification, setHasDesvioNotification] = useState(true);
+  const [selectedActionId, setSelectedActionId] = useState<string>("");
 
-  const familiaSeleccionada = [LILACEAS_ACEPTADA, ...SIEMBRAS_ACEPTADAS].find(
-    (f) => f.id === selectedFamiliaId,
-  );
+  // Report dates
+  const [reportFromDate, setReportFromDate] = useState("2026-01-01");
+  const [reportToDate, setReportToDate] = useState("2026-12-31");
 
   const pendientesIdsPreexistentes = SIEMBRAS_PENDIENTES.map((p) => p.id);
   const nuevasPendientes = Array.from(familiaToModulo.entries())
-    .filter(([fId, _]) => !pendientesIdsPreexistentes.includes(fId))
+    .filter(([fId, _]) => !pendientesIdsPreexistentes.includes(fId) && fId !== "tuberculos" && fId !== "hojas")
     .map(([fId, mId]) => {
-      const f = [LILACEAS_ACEPTADA, ...SIEMBRAS_ACEPTADAS].find(
+      const f = [CRUCIFERAS_ACEPTADA, ...SIEMBRAS_ACEPTADAS].find(
         (x) => x.id === fId,
       );
       const cultivos = configuredModulos.get(mId) || [];
@@ -2455,31 +3044,64 @@ export default function App() {
         nombre: f?.nombre || fId,
         emoji: f?.emoji || "🌱",
         bg: f?.bg || "#f3f4f6",
-        info: `Módulo ${mId} · Desde Marzo 2026`,
+        info: `Módulo ${mId} · Desde Marzo 2026 hasta Agosto 2026`,
         cultivos,
       };
     });
 
   const currentSiembrasPendientes = [
-    ...SIEMBRAS_PENDIENTES,
+    ...(nuevaSiembraAceptada && !familiaToModulo.has("cruciferas") ? [CRUCIFERAS_ACEPTADA] : []),
+    ...SIEMBRAS_PENDIENTES.map((p) => {
+      const mId = familiaToModulo.get(p.id);
+      if (mId !== undefined) {
+        return {
+          ...p,
+          info: `Módulo ${mId} · Desde Mayo 2026 hasta Septiembre 2026`,
+          cultivos: configuredModulos.get(mId) || p.cultivos,
+        };
+      }
+      return p;
+    }),
     ...nuevasPendientes,
   ].filter((familia) => !confirmadas.includes(familia.id));
+
+  const currentSiembrasAceptadas = currentSiembrasPendientes.map((s) => ({
+    ...s,
+    estado: "Ver modulo",
+  }));
+
+  const PRECARGADAS = [
+    {
+      id: "hojas",
+      nombre: "Hortalizas de hoja",
+      emoji: "🥬",
+      bg: "#dcfce7",
+      info: "Cosecha estimada: 15 de Agosto 2026",
+    },
+    {
+      id: "tuberculos",
+      nombre: "Tubérculos",
+      emoji: "🥔",
+      bg: "#fef3c7",
+      info: "Listo para cosechar",
+      listaParaCosechar: true,
+    }
+  ];
+
+  const familiaSeleccionada = [...TODAS_LAS_FAMILIAS, ...SIEMBRAS_ACEPTADAS, ...PRECARGADAS].find(
+    (f) => f.id === selectedFamiliaId,
+  );
+
 
   const pendingSiembraSeleccionada = currentSiembrasPendientes.find(
     (s) => s.id === selectedFamiliaId,
   );
 
   const currentSiembrasEnCurso = [
-    {
-      id: "hojas",
-      nombre: "Hortalizas de hoja",
-      emoji: "🥬",
-      bg: "#dcfce7",
-      info: "Cosecha estimada: 15 de Junio 2026",
-    },
+    ...PRECARGADAS,
     ...confirmadas.map((cId) => {
       const f =
-        [LILACEAS_ACEPTADA, ...SIEMBRAS_ACEPTADAS].find((x) => x.id === cId) ||
+        [CRUCIFERAS_ACEPTADA, ...SIEMBRAS_ACEPTADAS].find((x) => x.id === cId) ||
         SIEMBRAS_PENDIENTES.find((x) => x.id === cId);
       return {
         id: cId,
@@ -2489,18 +3111,18 @@ export default function App() {
         info: "Cosecha estimada: Octubre 2026",
       };
     }),
-  ];
+  ].filter((s) => !cosechasConfirmadas.some((c) => c.familiaId === s.id));
 
   const goHome = () => {
     setScreen("home");
     setActiveNav("siembras-pendientes");
-    setSuccess(false);
+    setSuccessMsg(null);
   };
 
   const handleNavSelect = (id: string) => {
     setActiveNav(id);
-    if (id === "manual") setScreen("manual");
-    else if (id === "tutoriales") setScreen("tutoriales");
+    if (id === "bot") setScreen("bot");
+    else if (id === "ayuda") setScreen("ayuda");
     else if (id === "siembras-aceptadas") setScreen("siembras-aceptadas");
     else if (id === "siembras-pendientes")
       setScreen("siembras-pendientes-screen");
@@ -2511,7 +3133,7 @@ export default function App() {
   };
 
   const renderScreen = () => {
-    if (success) return <SuccessScreen onBack={goHome} />;
+    if (successMsg) return <SuccessScreen data={successMsg} onBack={goHome} />;
 
     switch (screen) {
       case "home":
@@ -2521,7 +3143,7 @@ export default function App() {
             onNavSelect={handleNavSelect}
             onBell={() => setScreen("notifications")}
             notificacionesCount={
-              (hasNotification ? 1 : 0) + (hasHarvestNotification ? 1 : 0)
+              (hasNotification ? 1 : 0) + (hasHarvestNotification ? 1 : 0) + (hasDesvioNotification ? 1 : 0)
             }
           />
         );
@@ -2531,22 +3153,30 @@ export default function App() {
           <NotificationsScreen
             hasNotification={hasNotification}
             hasHarvestNotification={hasHarvestNotification}
+            hasDesvioNotification={hasDesvioNotification}
+            onDescartarDesvio={() => setHasDesvioNotification(false)}
+            onVerDesvio={(id) => {
+              setHasDesvioNotification(false);
+              setSelectedActionId(id);
+              setDesvioSource("notifications");
+              setScreen("desvio-detalle");
+            }}
             onVerSiembraCosecha={() => {
               setSelectedFamiliaId("tuberculos");
               setSelectedModuloCosecha(2);
               setScreen("cosecha-detalle");
             }}
             onVerFamilia={() => {
-              setSelectedFamiliaId("lilaceas");
+              setSelectedFamiliaId("cruciferas");
               setFamiliaSource("notifications");
               setScreen("familia-info");
             }}
             onAceptar={() => {
-              setLilaceasAceptadas(true);
+              setNuevaSiembraAceptada(true);
               setScreen("siembras-aceptadas");
             }}
             onRechazar={() => {
-              setLilaceasRechazadas(true);
+              setNuevaSiembraRechazada(true);
               goHome();
             }}
             onClose={goHome}
@@ -2557,33 +3187,17 @@ export default function App() {
         return (
           <FamiliaInfoScreen
             readOnly={familiaSource !== "notifications"}
-            familia={[
-              LILACEAS_ACEPTADA,
-              {
-                id: "tuberculos",
-                nombre: "Tubérculos",
-                emoji: "🥔",
-                bg: "#fef3c7",
-                info: "Desde Abril 2026 hasta Agosto 2026",
-              },
-              {
-                id: "leguminosas",
-                nombre: "Leguminosas",
-                emoji: "🫘",
-                bg: "#dcfce7",
-                info: "Desde Mayo 2026 hasta Septiembre 2026",
-              },
-            ].find((f) => f.id === selectedFamiliaId)}
+            familia={familiaSeleccionada}
             onVerCultivo={(id) => {
               setSelectedCultivo(id);
               setScreen("cultivo-detalle");
             }}
             onAceptar={() => {
-              setLilaceasAceptadas(true);
+              setNuevaSiembraAceptada(true);
               setScreen("siembras-aceptadas");
             }}
             onRechazar={() => {
-              setLilaceasRechazadas(true);
+              setNuevaSiembraRechazada(true);
               goHome();
             }}
             onBack={() => setScreen(familiaSource)}
@@ -2632,9 +3246,15 @@ export default function App() {
             initialCultivos={configuredModulos.get(selectedModulo) ?? []}
             onBack={() => setScreen("seleccionar-modulo")}
             onSave={(cultivos) => {
-              setConfiguredModulos((prev) =>
-                new Map(prev).set(selectedModulo, cultivos),
-              );
+              const previousModulo = familiaToModulo.get(selectedFamiliaId);
+              setConfiguredModulos((prev) => {
+                const next = new Map(prev);
+                if (previousModulo !== undefined && previousModulo !== selectedModulo) {
+                  next.delete(previousModulo);
+                }
+                next.set(selectedModulo, cultivos);
+                return next;
+              });
               setFamiliaToModulo((prev) =>
                 new Map(prev).set(selectedFamiliaId, selectedModulo),
               );
@@ -2666,45 +3286,16 @@ export default function App() {
                   pendingSiembraSeleccionada.id,
                 ]);
               }
-              setSuccess(true);
+              setSuccessMsg({
+                title: "¡Siembra confirmada!",
+                msg: `Tu siembra de ${pendingSiembraSeleccionada?.nombre} fue registrada exitosamente. La podés seguir desde la sección de siembras.`
+              });
             }}
             onBack={() => setScreen("siembras-pendientes-screen")}
           />
         );
 
-      case "cosecha-detalle":
-        return (
-          <CosechaDetalleScreen
-            moduloId={selectedModuloCosecha}
-            familia={familiaSeleccionada ?? LILACEAS_ACEPTADA}
-            onBack={() => setScreen("notifications")}
-            onModuloSelect={(modId) => {
-              setSelectedModuloCosecha(modId);
-              setScreen("cosecha-modulo-cultivos");
-            }}
-            onConfirmar={(date) => {
-              setHasHarvestNotification(false);
-              setSuccess(true);
-            }}
-          />
-        );
-
-      case "cosecha-modulo-cultivos":
-        return (
-          <CosechaModuloCultivosScreen
-            moduloId={selectedModuloCosecha}
-            familia={familiaSeleccionada ?? LILACEAS_ACEPTADA}
-            harvestData={harvestData[selectedModuloCosecha] || {}}
-            onBack={() => setScreen("cosecha-detalle")}
-            onSaveHarvest={(data) => {
-              setHarvestData((prev) => ({
-                ...prev,
-                [selectedModuloCosecha]: data,
-              }));
-              setScreen("cosecha-detalle");
-            }}
-          />
-        );
+      // Duplicated harvest cases removed
 
       case "familias-list":
         return (
@@ -2723,12 +3314,23 @@ export default function App() {
           <SiembrasEnCursoScreen
             siembras={currentSiembrasEnCurso}
             onBack={goHome}
+            onCosechar={(id) => {
+              if (id === "tuberculos") {
+                setSelectedFamiliaId("tuberculos");
+                setSelectedModuloCosecha(2);
+                setScreen("cosecha-detalle");
+              }
+            }}
           />
         );
 
       case "reportes-list":
         return (
           <ReportesListScreen
+            fromDateStr={reportFromDate}
+            setFromDateStr={setReportFromDate}
+            toDateStr={reportToDate}
+            setToDateStr={setReportToDate}
             onVerReporte={(id) => {
               setSelectedFamiliaId(id);
               setScreen("reporte-detalle");
@@ -2742,15 +3344,42 @@ export default function App() {
           <ReporteDetalleScreen
             familiaId={selectedFamiliaId}
             cosechasConfirmadas={cosechasConfirmadas}
+            fromDateStr={reportFromDate}
+            setFromDateStr={setReportFromDate}
+            toDateStr={reportToDate}
+            setToDateStr={setReportToDate}
             onBack={() => setScreen("reportes-list")}
+            onVerDesvio={(id) => {
+              setSelectedActionId(id);
+              setDesvioSource("reporte-detalle");
+              setScreen("desvio-detalle");
+            }}
           />
         );
 
-      case "cosecha-detalle":
+      case "desvio-detalle":
+        return (
+          <DesvioDetalleScreen
+            actionId={selectedActionId}
+            onBack={() => setScreen(desvioSource)}
+          />
+        );
+
+      case "cosecha-detalle": {
+        const familiaCosecha = familiaSeleccionada ?? CRUCIFERAS_ACEPTADA;
+        const cultivosMóduloCosecha = CULTIVOS.filter(
+          (c) => c.familiaId === familiaCosecha.id,
+        ).slice(0, 3);
+        const currentHarvest = harvestData[selectedModuloCosecha] || {};
+        const allLoaded = cultivosMóduloCosecha.length > 0 && cultivosMóduloCosecha.every(c =>
+          currentHarvest[c.id] !== undefined && currentHarvest[c.id] !== null && !Number.isNaN(currentHarvest[c.id])
+        );
+
         return (
           <CosechaDetalleScreen
             moduloId={selectedModuloCosecha}
-            familia={familiaSeleccionada ?? LILACEAS_ACEPTADA}
+            familia={familiaCosecha}
+            allLoaded={allLoaded}
             onBack={() => setScreen("notifications")}
             onModuloSelect={(modId) => {
               setSelectedModuloCosecha(modId);
@@ -2761,20 +3390,24 @@ export default function App() {
               if (crops && Object.keys(crops).length > 0) {
                 setCosechasConfirmadas((prev) => [
                   ...prev,
-                  { date, moduloId: selectedModuloCosecha, crops },
+                  { date, moduloId: selectedModuloCosecha, crops, familiaId: familiaCosecha.id },
                 ]);
               }
               setHasHarvestNotification(false);
-              setSuccess(true);
+              setSuccessMsg({
+                title: "¡Cosecha confirmada!",
+                msg: `La cosecha de ${familiaCosecha.nombre} fue registrada exitosamente.`
+              });
             }}
           />
         );
+      }
 
       case "cosecha-modulo-cultivos":
         return (
           <CosechaModuloCultivosScreen
             moduloId={selectedModuloCosecha}
-            familia={familiaSeleccionada ?? LILACEAS_ACEPTADA}
+            familia={familiaSeleccionada ?? CRUCIFERAS_ACEPTADA}
             harvestData={harvestData[selectedModuloCosecha] || {}}
             onBack={() => setScreen("cosecha-detalle")}
             onSaveHarvest={(data) => {
@@ -2787,14 +3420,20 @@ export default function App() {
           />
         );
 
+      case "bot":
+        return <BotScreen onBack={goHome} />;
+      case "ayuda":
+        return <AyudaScreen onSelect={(s) => setScreen(s)} onClose={goHome} />;
+      case "faq":
+        return <FaqScreen onBack={() => setScreen("ayuda")} onClose={goHome} />;
       case "manual":
-        return <ManualScreen onSelect={(s) => setScreen(s)} onClose={goHome} />;
+        return <ManualScreen onSelect={(s) => setScreen(s)} onClose={() => setScreen("ayuda")} />;
       case "manual-desvios":
         return (
           <ManualDetailScreen
             title="Desvíos"
             onBack={() => setScreen("manual")}
-            onClose={goHome}
+            onClose={() => setScreen("ayuda")}
           >
             <p>
               Los desvíos son notificados y tratados automáticamente mediante
@@ -2815,24 +3454,11 @@ export default function App() {
           <ManualDetailScreen
             title="Introducción"
             onBack={() => setScreen("manual")}
-            onClose={goHome}
+            onClose={() => setScreen("ayuda")}
           >
             <p>
               Bienvenido al manual de Huerta Urbana. Aquí encontrará toda la
               información necesaria para gestionar su huerta.
-            </p>
-          </ManualDetailScreen>
-        );
-      case "manual-familias-m":
-        return (
-          <ManualDetailScreen
-            title="Carga de nuevas familias"
-            onBack={() => setScreen("manual")}
-            onClose={goHome}
-          >
-            <p>
-              Para cargar una nueva familia, diríjase a "Gestión de Familias"
-              desde el menú principal y complete los datos requeridos.
             </p>
           </ManualDetailScreen>
         );
@@ -2841,7 +3467,7 @@ export default function App() {
           <ManualDetailScreen
             title="Generación de reportes"
             onBack={() => setScreen("manual")}
-            onClose={goHome}
+            onClose={() => setScreen("ayuda")}
           >
             <p>
               Los reportes se generan automáticamente al finalizar cada ciclo de
@@ -2854,7 +3480,7 @@ export default function App() {
           <ManualDetailScreen
             title="Módulos"
             onBack={() => setScreen("manual")}
-            onClose={goHome}
+            onClose={() => setScreen("ayuda")}
           >
             <p>
               Los módulos son las unidades físicas de cultivo. Cada uno tiene
@@ -2867,7 +3493,7 @@ export default function App() {
           <ManualDetailScreen
             title="Siembras"
             onBack={() => setScreen("manual")}
-            onClose={goHome}
+            onClose={() => setScreen("ayuda")}
           >
             <p>
               Una siembra es el registro de un cultivo en un módulo. Estados
@@ -2877,14 +3503,14 @@ export default function App() {
         );
       case "tutoriales":
         return (
-          <TutorialesScreen onSelect={(s) => setScreen(s)} onClose={goHome} />
+          <TutorialesScreen onSelect={(s) => setScreen(s)} onClose={() => setScreen("ayuda")} />
         );
       case "tutorial-siembra":
         return (
           <VideoTutorialScreen
             title="Comenzar nueva siembra"
             onBack={() => setScreen("tutoriales")}
-            onClose={goHome}
+            onClose={() => setScreen("ayuda")}
           />
         );
       case "tutorial-familias":
@@ -2892,7 +3518,7 @@ export default function App() {
           <VideoTutorialScreen
             title="Gestión de familias"
             onBack={() => setScreen("tutoriales")}
-            onClose={goHome}
+            onClose={() => setScreen("ayuda")}
           />
         );
       case "tutorial-cosecha":
@@ -2900,7 +3526,7 @@ export default function App() {
           <VideoTutorialScreen
             title="Cosecha"
             onBack={() => setScreen("tutoriales")}
-            onClose={goHome}
+            onClose={() => setScreen("ayuda")}
           />
         );
 
